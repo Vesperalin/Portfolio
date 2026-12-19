@@ -26,6 +26,7 @@ const lang = getLang(Astro.currentLocale);
       <a href={`mailto:${links.email}`}>{links.email}</a>
       <button
         id="copy"
+        class="icon-btn"
         type="button"
         hidden
         aria-label={ui.copy[lang]}
@@ -174,15 +175,8 @@ const lang = getLang(Astro.currentLocale);
     overflow-wrap: anywhere;
   }
 
-  button:not([hidden]) {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    padding: 0;
+  button {
     border-radius: 50%;
-    color: #fff;
   }
 
   @media (hover: hover) {

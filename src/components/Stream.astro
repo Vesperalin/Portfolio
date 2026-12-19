@@ -15,7 +15,7 @@ const lang = getLang(Astro.currentLocale);
     </p>
   </div>
   <p class="note to">{ui.readyToMerge[lang]}</p>
-  <button type="button" aria-pressed="false" aria-label={ui.pause[lang]}>
+  <button class="icon-btn" type="button" aria-pressed="false" aria-label={ui.pause[lang]}>
     <Icon name="pause" />
     <Icon name="play" />
   </button>
@@ -99,11 +99,8 @@ const lang = getLang(Astro.currentLocale);
     position: absolute;
     top: 0.25rem;
     right: 1rem;
-    display: grid;
-    place-items: center;
     width: 2.5rem;
     height: 2.5rem;
-    padding: 0;
     border-radius: 50%;
     background: var(--navy);
   }

@@ -78,7 +78,6 @@ h2 {
 }
 
 h3 {
-  font-size: 1.6rem;
   line-height: 1.15;
   letter-spacing: -0.025em;
 }
@@ -90,7 +89,6 @@ ol {
 }
 
 a {
-  color: var(--accent);
   text-underline-offset: 0.22em;
 }
 
@@ -127,6 +125,16 @@ button {
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.icon-btn:where(:not([hidden])) {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border-radius: var(--small);
 }
 
 .actions {

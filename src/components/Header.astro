@@ -10,7 +10,7 @@ const lang = getLang(Astro.currentLocale);
 
 <header>
   <div class="bar">
-    <button class="burger" type="button" popovertarget="nav" aria-label={ui.menu[lang]}>
+    <button class="burger icon-btn" type="button" popovertarget="nav" aria-label={ui.menu[lang]}>
       <Icon name="menu" />
     </button>
     <nav id="nav" popover aria-label={ui.nav[lang]}>
@@ -99,18 +99,11 @@ const lang = getLang(Astro.currentLocale);
   }
 
   .burger {
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    padding: 0;
-    border-radius: var(--small);
     background: var(--ice);
     color: var(--ink);
   }
 
   nav {
-    position: fixed;
     inset: 5rem 0.75rem auto;
     width: auto;
     max-height: calc(100dvh - 5.75rem);

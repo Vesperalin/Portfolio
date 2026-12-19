@@ -5,7 +5,14 @@ import Icon from './Icon.astro';
 const lang = getLang(Astro.currentLocale);
 ---
 
-<button id="theme" type="button" role="switch" aria-checked="false" aria-label={ui.darkTheme[lang]}>
+<button
+  id="theme"
+  class="icon-btn"
+  type="button"
+  role="switch"
+  aria-checked="false"
+  aria-label={ui.darkTheme[lang]}
+>
   <Icon name="sun" />
   <Icon name="moon" />
 </button>
@@ -67,12 +74,6 @@ const lang = getLang(Astro.currentLocale);
 
 <style>
   button {
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    padding: 0;
-    border-radius: var(--small);
     color: var(--ink);
   }
 
