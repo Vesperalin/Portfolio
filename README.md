@@ -20,6 +20,10 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
+## Conventions
+
+The rules for code are in [CONVENTIONS.md](CONVENTIONS.md).
+
 ## Branches
 
 Work goes from a feature branch to `dev`, and from `dev` to `main`, always through a pull request. Both run the checks above. Vercel deploys `main`.
