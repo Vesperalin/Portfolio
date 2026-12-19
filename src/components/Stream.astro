@@ -1,5 +1,6 @@
 ---
 import { getLang, ui } from '../i18n/ui';
+import Icon from './Icon.astro';
 
 const lang = getLang(Astro.currentLocale);
 ---
@@ -9,18 +10,14 @@ const lang = getLang(Astro.currentLocale);
   <p class="note from">{ui.agentsWrite[lang]}</p>
   <div class="line">
     <p>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="m5 12.5 4.5 4.5L19 7.5"></path>
-      </svg>
+      <Icon name="check" />
       {ui.iCheck[lang]}
     </p>
   </div>
   <p class="note to">{ui.readyToMerge[lang]}</p>
   <button type="button" aria-pressed="false" aria-label={ui.pause[lang]}>
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path class="stop" d="M9 6v12M15 6v12"></path>
-      <path class="go" d="M8 5.5v13l10.5-6.5z"></path>
-    </svg>
+    <Icon name="pause" />
+    <Icon name="play" />
   </button>
 </div>
 
@@ -51,15 +48,6 @@ const lang = getLang(Astro.currentLocale);
     white-space: nowrap;
   }
 
-  svg {
-    width: 1.25rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
   .line {
     position: absolute;
     top: 42%;
@@ -82,7 +70,7 @@ const lang = getLang(Astro.currentLocale);
     font-size: 0.95rem;
   }
 
-  .line svg {
+  .line :global(.icon) {
     width: 1.6rem;
     padding: 0.3rem;
     border-radius: 50%;
@@ -127,8 +115,8 @@ const lang = getLang(Astro.currentLocale);
     background: var(--navy);
   }
 
-  [aria-pressed='false'] .go,
-  [aria-pressed='true'] .stop {
+  [aria-pressed='false'] :global(.icon:last-child),
+  [aria-pressed='true'] :global(.icon:first-child) {
     display: none;
   }
 

@@ -33,7 +33,9 @@ const lang = getLang(Astro.currentLocale);
           }
         };
         const system = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        document.documentElement.dataset.theme = readSaved() ?? system;
+        const saved = readSaved();
+        document.documentElement.dataset.theme =
+          saved === 'light' || saved === 'dark' ? saved : system;
       }
     </script>
   </head>

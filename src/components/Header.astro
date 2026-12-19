@@ -1,6 +1,7 @@
 ---
 import { sections } from '../data/sections';
 import { getLang, ui } from '../i18n/ui';
+import Icon from './Icon.astro';
 import LangSwitch from './LangSwitch.astro';
 import ThemeSwitch from './ThemeSwitch.astro';
 
@@ -10,9 +11,7 @@ const lang = getLang(Astro.currentLocale);
 <header>
   <div class="bar">
     <button class="burger" type="button" popovertarget="nav" aria-label={ui.menu[lang]}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M5 9h14M5 15h14"></path>
-      </svg>
+      <Icon name="menu" />
     </button>
     <nav id="nav" popover aria-label={ui.nav[lang]}>
       {Object.entries(sections).map(([id, { nav }]) => (
@@ -35,7 +34,7 @@ const lang = getLang(Astro.currentLocale);
   nav.addEventListener('click', ({ target }) => {
     if (target instanceof Element && target.closest('a')) nav.hidePopover();
   });
-  addEventListener('resize', () => nav.hidePopover());
+  matchMedia('(min-width: 58rem)').addEventListener('change', () => nav.hidePopover());
 
   const spy = new IntersectionObserver(
     (entries) => {
@@ -99,14 +98,6 @@ const lang = getLang(Astro.currentLocale);
     border-radius: 50%;
     background: var(--page);
     color: var(--ink);
-  }
-
-  .burger svg {
-    width: 1.25rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
   }
 
   nav {

@@ -66,6 +66,31 @@ for (const { path, menu, theme, projects } of languages) {
   });
 }
 
+test('the phone menu survives a hidden address bar and closes on a wide screen', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 700 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Menu' }).click();
+  const nav = page.getByRole('navigation', { name: 'Main' });
+
+  await page.setViewportSize({ width: 375, height: 760 });
+  await expect(page.locator('html')).toHaveJSProperty('clientHeight', 760);
+  await expect(nav).toBeVisible();
+  await page.setViewportSize({ width: 1440, height: 760 });
+  await page.setViewportSize({ width: 375, height: 760 });
+  await expect(nav).toBeHidden();
+});
+
+test('a broken saved theme falls back to the system one', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.addInitScript(() => localStorage.setItem('theme', 'broken'));
+  await page.goto('/');
+
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.getByRole('switch', { name: 'Dark theme' })).toBeChecked();
+});
+
 test('changing the language keeps the section', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 800 });
   await page.goto('/#experience');
