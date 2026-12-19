@@ -66,3 +66,23 @@ test('the agents play again after coming back', async ({ page }) => {
   await show('#how');
   await expect(flow).toHaveAttribute('data-state', 'play');
 });
+
+test('tech panels fade in when opened, not on page load', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+
+  const opened = page.locator('#tech details[open]');
+  const opacity = (panel: Element) => Number(getComputedStyle(panel, '::details-content').opacity);
+  expect(await opened.evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
+  expect(await opened.evaluate(opacity)).toBe(1);
+
+  const start = await page
+    .locator('#tech details')
+    .last()
+    .evaluate((panel: HTMLDetailsElement) => {
+      panel.open = true;
+      return Number(getComputedStyle(panel, '::details-content').opacity);
+    });
+  expect(start).toBeLessThan(1);
+  await expect.poll(() => opened.evaluate(opacity)).toBe(1);
+});

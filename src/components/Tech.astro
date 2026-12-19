@@ -215,13 +215,11 @@ const lang = Astro.currentLocale as Lang;
       transition: flex-grow 0.55s cubic-bezier(0.3, 0.9, 0.3, 1);
     }
 
-    [open] ul {
-      animation: appear 0.35s 0.15s backwards;
+    [open]::details-content {
+      transition: opacity 0.35s 0.15s;
     }
-  }
 
-  @keyframes appear {
-    from {
+    details:not([open])::details-content {
       opacity: 0;
     }
   }
