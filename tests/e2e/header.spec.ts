@@ -78,8 +78,7 @@ test('the phone menu survives a hidden address bar and closes on a wide screen',
   await expect(page.locator('html')).toHaveJSProperty('clientHeight', 760);
   await expect(nav).toBeVisible();
   await page.setViewportSize({ width: 1440, height: 760 });
-  await page.setViewportSize({ width: 375, height: 760 });
-  await expect(nav).toBeHidden();
+  await expect(page.locator('#nav:popover-open')).toHaveCount(0);
 });
 
 test('a broken saved theme falls back to the system one', async ({ page }) => {

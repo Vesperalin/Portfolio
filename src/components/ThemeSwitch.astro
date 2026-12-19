@@ -103,4 +103,19 @@ const lang = getLang(Astro.currentLocale);
   :root[data-theme='dark'] button :global(.icon:last-child) {
     color: var(--page);
   }
+
+  @media (forced-colors: active) {
+    button::before {
+      background: Highlight;
+    }
+
+    button :global(.icon) {
+      color: ButtonText;
+    }
+
+    :root[data-theme='light'] button :global(.icon:first-child),
+    :root[data-theme='dark'] button :global(.icon:last-child) {
+      color: HighlightText;
+    }
+  }
 </style>

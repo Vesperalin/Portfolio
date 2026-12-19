@@ -50,4 +50,12 @@ const names = { en: 'English', pl: 'Polski' };
     background: var(--accent);
     color: var(--page);
   }
+
+  @media (forced-colors: active) {
+    a[aria-current] {
+      background: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+  }
 </style>
