@@ -28,8 +28,8 @@ export const jobs: Job[] = [
           pl: 'Licencjonowana platforma iGaming na prawdziwe pieniądze.',
         },
         text: {
-          en: 'Frontend architecture of the player app and backoffice, support chat with Text.com end to end, login and account security (one-time codes, account lockout), account tiers and email templates in React Email.',
-          pl: "Architektura frontendu aplikacji gracza i backoffice'u, czat obsługi klienta z Text.com od początku do końca, logowanie i bezpieczeństwo konta (kody jednorazowe, blokada konta), poziomy konta i szablony maili w React Email.",
+          en: 'Frontend architecture of the player app and backoffice, support chat end to end, login and account security (one-time codes, account lockout), account tiers and email templates in React Email.',
+          pl: "Architektura frontendu aplikacji gracza i backoffice'u, czat obsługi klienta od początku do końca, logowanie i bezpieczeństwo konta (kody jednorazowe, blokada konta), poziomy konta i szablony maili w React Email.",
         },
       },
       {
