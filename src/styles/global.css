@@ -1,26 +1,26 @@
 :root {
   color-scheme: light dark;
-  --page: light-dark(#e3ecfa, #0a1830);
-  --ice: light-dark(#ffffff, #12274c);
-  --ice-2: light-dark(#cddff8, #224682);
-  --line: light-dark(#a9c3e6, #33558a);
-  --ink: light-dark(#0f1c30, #f1f6fd);
-  --text: light-dark(#3a4759, #c3d0e2);
-  --muted: light-dark(#52617a, #9db0cc);
-  --accent: light-dark(var(--blue), #8fbcf8);
-  --night: #04122a;
-  --navy: #0c2145;
-  --ocean: #12366d;
-  --blue: #1e4f96;
-  --on-navy: #cfdef3;
-  --on-blue: #dce9fb;
-  --bright: #3d86e8;
-  --sky: #a9caf7;
-  --hero: light-dark(var(--blue), #1b4c92);
-  --deep: light-dark(var(--navy), #12274c);
-  --deep-2: light-dark(#173566, #1d3d73);
-  --bar: light-dark(#b3cef5, #2d5591);
-  --mark: light-dark(#5b8fd9, #6f9fe0);
+  --page: light-dark(#ffffff, #0b111c);
+  --ice: light-dark(#f1f5fb, #151e2e);
+  --ice-2: light-dark(#d9e5f7, #283650);
+  --tint: light-dark(#e3edfc, #15233e);
+  --line: light-dark(#cbd7e8, #33415a);
+  --edge: light-dark(#a9c4ec, #46587a);
+  --ink: light-dark(#0c1524, #ffffff);
+  --text: light-dark(#3b4658, #c5cedc);
+  --muted: light-dark(#566176, #9aa6ba);
+  --key: #1c5bd8;
+  --accent: light-dark(var(--key), #8ab6ff);
+  --focus: var(--accent);
+  --night: #12284f;
+  --navy: light-dark(var(--night), #1a2b4d);
+  --navy-2: #2d4470;
+  --on-navy: #d3def0;
+  --sky: #b9d2f8;
+  --bar: light-dark(#c3d8f8, #33476b);
+  --mark: light-dark(#7fa6e0, #6f93cc);
+  --radius: 1.75rem;
+  --small: 0.75rem;
   --section: clamp(4.5rem, 9vw, 8rem);
 }
 
@@ -56,7 +56,6 @@ body {
   background: var(--page);
   color: var(--text);
   font: 400 1.0625rem/1.6 var(--font);
-  font-variation-settings: 'ROND' 100;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -64,20 +63,20 @@ h1,
 h2,
 h3 {
   color: var(--ink);
+  font-family: var(--display);
+  font-weight: 600;
   text-wrap: balance;
 }
 
 h2 {
-  font-size: clamp(2.1rem, 5vw, 3.75rem);
-  font-weight: 700;
-  line-height: 1.02;
+  font-size: clamp(2.1rem, 4.6vw, 3.6rem);
+  line-height: 1.04;
   letter-spacing: -0.04em;
   margin-bottom: clamp(2rem, 4vw, 3.25rem);
 }
 
 h3 {
   font-size: 1.6rem;
-  font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.025em;
 }
@@ -102,7 +101,7 @@ button {
 }
 
 :focus-visible {
-  outline: 3px solid var(--bright);
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 
@@ -114,7 +113,8 @@ button {
 .slab {
   width: min(100% - 1.5rem, 90rem);
   margin-inline: auto;
-  border-radius: clamp(1.75rem, 3.5vw, 3rem);
+  padding-inline: max(1.25rem, (min(100% - 1.5rem, 90rem) - 76rem) / 2);
+  border-radius: clamp(1.5rem, 3vw, 2.5rem);
 }
 
 .icon {
@@ -139,6 +139,8 @@ button {
   min-height: 2.75rem;
   padding-inline: 1.4rem;
   border-radius: 99px;
+  background: var(--ink);
+  color: var(--page);
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
@@ -147,23 +149,20 @@ button {
     color 0.2s;
 }
 
-.btn.solid {
-  background: #fff;
-  color: var(--ocean);
-}
-
-.btn.solid:hover {
-  background: #cfe0f8;
-}
-
-.btn.ring {
-  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.45);
+.btn:hover {
+  background: var(--key);
   color: #fff;
 }
 
+.btn.ring,
 .btn.ring:hover {
-  background: rgb(255 255 255 / 0.12);
-  box-shadow: inset 0 0 0 2px #fff;
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--edge);
+  color: var(--ink);
+}
+
+.btn.ring:hover {
+  box-shadow: inset 0 0 0 2px var(--ink);
 }
 
 ::view-transition-old(root),

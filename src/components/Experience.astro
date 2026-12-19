@@ -10,8 +10,8 @@ const oldestFirst = jobs.toSorted((a, b) => a.from.localeCompare(b.from));
 ---
 
 <section class="wrap" id="experience" style={`--months: ${months}`}>
-  <h2>{sections.experience.title[lang]}</h2>
-  <div class="chart" aria-hidden="true" data-play="once">
+  <h2 data-enter="left">{sections.experience.title[lang]}</h2>
+  <div class="chart" aria-hidden="true" data-play="once" data-enter="right">
     <div class="track years">
       {years.map(({ year, style }) => (
         <span style={style}>{year}</span>
@@ -29,7 +29,7 @@ const oldestFirst = jobs.toSorted((a, b) => a.from.localeCompare(b.from));
     const { style, firstYear, lastYear } = bar(job);
     return (
       <article class:list={[{ now: !job.to, brief: !job.text }]}>
-        <div>
+        <div data-enter="left">
           <h3>{job.name}</h3>
           <p>{job.role[lang]}</p>
           <p class="when">{job.when[lang]}</p>
@@ -46,26 +46,30 @@ const oldestFirst = jobs.toSorted((a, b) => a.from.localeCompare(b.from));
           </div>
         </div>
         {job.text && (
-          <div>
+          <div data-enter="right">
             <p>{job.text[lang]}</p>
-            {job.clients && (
+            {job.work && (
               <ul>
-                {job.clients.map(({ name, text }) => (
+                {job.work.map(({ name, text }) => (
                   <li>
                     <b>{name[lang]}</b> {text[lang]}
                   </li>
                 ))}
               </ul>
             )}
-            <p class="tech">{job.tech}</p>
+            {job.tech?.map(({ area, items }) => (
+              <p class="tech">
+                {area && <b>{area}</b>} {items}
+              </p>
+            ))}
           </div>
         )}
       </article>
     );
   })}
   <article class="earlier">
-    <h3>{earlier.title[lang]}</h3>
-    <ul>
+    <h3 data-enter="left">{earlier.title[lang]}</h3>
+    <ul data-enter="right">
       {earlier.items.map(({ name, text }) => (
         <li>
           <b>{name}</b> {text[lang]}
@@ -78,7 +82,7 @@ const oldestFirst = jobs.toSorted((a, b) => a.from.localeCompare(b.from));
 <style>
   section {
     padding-block: var(--section);
-    scroll-margin-top: -4.5rem;
+    scroll-margin-top: -3rem;
   }
 
   .track {
@@ -99,7 +103,7 @@ const oldestFirst = jobs.toSorted((a, b) => a.from.localeCompare(b.from));
     gap: 0.9rem 3rem;
     margin-top: 0.75rem;
     padding: 1.35rem 1.25rem 1.5rem;
-    border-radius: 1.75rem;
+    border-radius: var(--radius);
     background: var(--ice);
   }
 
@@ -114,8 +118,8 @@ const oldestFirst = jobs.toSorted((a, b) => a.from.localeCompare(b.from));
   }
 
   .now h3 {
-    background: var(--accent);
-    color: var(--page);
+    background: var(--key);
+    color: #fff;
   }
 
   .earlier h3 {
@@ -130,9 +134,13 @@ const oldestFirst = jobs.toSorted((a, b) => a.from.localeCompare(b.from));
   }
 
   .tech {
-    max-width: 66ch;
     margin-top: 0.9rem;
     font-weight: 500;
+    text-wrap: pretty;
+  }
+
+  .tech + .tech {
+    margin-top: 0.35rem;
   }
 
   p + ul {
@@ -186,7 +194,7 @@ const oldestFirst = jobs.toSorted((a, b) => a.from.localeCompare(b.from));
       display: grid;
       gap: 0.55rem;
       padding: clamp(1.25rem, 3vw, 2.25rem);
-      border-radius: 2rem;
+      border-radius: var(--radius);
       background: var(--ice);
     }
 
@@ -210,15 +218,22 @@ const oldestFirst = jobs.toSorted((a, b) => a.from.localeCompare(b.from));
     }
 
     .bar.now {
-      background: var(--accent);
-      color: var(--page);
+      background: var(--key);
+      color: #fff;
     }
 
     article {
       grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
-      margin: 0;
-      padding: 2.5rem 0 0;
+      margin-top: 2.25rem;
+      padding: 2.25rem 0 0;
+      border-top: 1.5px solid var(--line);
+      border-radius: 0;
       background: none;
+    }
+
+    .chart + article {
+      margin-top: 0.75rem;
+      border-top: 0;
     }
 
     h3,
@@ -238,7 +253,9 @@ const oldestFirst = jobs.toSorted((a, b) => a.from.localeCompare(b.from));
       position: absolute;
       width: 1px;
       height: 1px;
+      margin: 0;
       padding: 0;
+      border: 0;
       overflow: hidden;
       clip-path: inset(50%);
     }

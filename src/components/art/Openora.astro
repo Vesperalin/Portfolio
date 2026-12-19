@@ -15,19 +15,19 @@ const modules: { x: number; y: number; name: Text }[] = [
     class="line"
     d="M150 75C205 75 190 130 215 140M150 255C205 255 190 200 215 190M330 75C290 75 290 120 275 135M330 225C290 225 290 200 275 190"
   ></path>
-  <rect class="core" x="165" y="115" width="150" height="100" rx="32"></rect>
+  <rect class="core" x="165" y="115" width="150" height="100" rx="16"></rect>
   <text class="core-text" x="240" y="166">
     Openora
   </text>
   {modules.map(({ x, y, name }) => (
     <>
-      <rect class="module" x={x} y={y} width="140" height="58" rx="29" />
+      <rect class="module" x={x} y={y} width="140" height="58" rx="16" />
       <text x={x + 70} y={y + 30}>
         {name[lang]}
       </text>
     </>
   ))}
-  <rect class="line adapter" x="338" y="270" width="116" height="46" rx="23"></rect>
+  <rect class="line adapter" x="338" y="270" width="116" height="46" rx="16"></rect>
   <text x="396" y="294">
     adapter
   </text>
@@ -49,12 +49,11 @@ const modules: { x: number; y: number; name: Text }[] = [
   .line {
     fill: none;
     stroke: var(--sky);
-    stroke-width: 4;
+    stroke-width: 3;
     stroke-linecap: round;
   }
 
   .adapter {
-    stroke-width: 2.5;
     stroke-dasharray: 5 7;
   }
 
@@ -63,11 +62,11 @@ const modules: { x: number; y: number; name: Text }[] = [
   }
 
   .core-text {
-    fill: var(--ocean);
+    fill: var(--night);
     font-size: 24px;
   }
 
   .module {
-    fill: rgb(255 255 255 / 0.18);
+    fill: var(--navy-2);
   }
 </style>

@@ -3,7 +3,7 @@ import type { Text } from '../i18n/ui';
 interface Project {
   id: string;
   name: string;
-  tone: 'hero' | 'deep' | 'light';
+  tone: 'navy' | 'tint' | 'outline';
   status?: Text;
   text: Text;
   tech?: string[];
@@ -17,7 +17,7 @@ export const projects: Project[] = [
   {
     id: 'openora',
     name: 'Openora',
-    tone: 'hero',
+    tone: 'navy',
     text: {
       en: 'An open-source framework for iGaming platforms. I am one of its core contributors. I built the authentication module, the support chat with a swappable provider adapter, account tiers and the shared email module.',
       pl: 'Framework open source do budowy platform iGaming. Jestem jedną z głównych osób, które go rozwijają. Zbudowałam moduł uwierzytelniania, czat obsługi klienta z wymiennym adapterem dostawcy, poziomy konta i wspólny moduł maili.',
@@ -44,7 +44,7 @@ export const projects: Project[] = [
   {
     id: 'pathly',
     name: 'Pathly',
-    tone: 'deep',
+    tone: 'tint',
     text: {
       en: 'An app for hikers collecting the PTTK Mountain Tourist Badge. It imports GPX files, tracks points and keeps your own route catalogues. This is where I started building with AI. Still in progress.',
       pl: 'Aplikacja dla osób zdobywających Górską Odznakę Turystyczną PTTK. Importuje pliki GPX, śledzi punkty i przechowuje własne katalogi tras. Tu zaczęłam budować z AI. Projekt w toku.',
@@ -55,7 +55,7 @@ export const projects: Project[] = [
   {
     id: 'nestumi',
     name: 'Nestumi',
-    tone: 'light',
+    tone: 'outline',
     status: { en: 'Work in progress', pl: 'W toku' },
     text: {
       en: 'A booking platform for one-to-one wellbeing sessions. The glossary, use cases, business rules and decisions are written down. Code starts after the database design.',

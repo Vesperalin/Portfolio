@@ -15,11 +15,15 @@ const pictures: Record<string, typeof Openora> = {
 ---
 
 <section class="wrap" id="projects">
-  <h2>{sections.projects.title[lang]}</h2>
+  <h2 data-enter="left">{sections.projects.title[lang]}</h2>
   {projects.map(({ id, name, tone, status, text, tech, stages, links }, index) => {
     const Picture = pictures[id];
     return (
-      <article class:list={['card', tone]} style={`--index: ${index}`}>
+      <article
+        class:list={['card', tone]}
+        style={`--index: ${index}`}
+        data-enter={index % 2 ? 'right' : 'left'}
+      >
         <div>
           <div class="title">
             <h3>{name}</h3>
@@ -27,7 +31,7 @@ const pictures: Record<string, typeof Openora> = {
           </div>
           <p>{text[lang]}</p>
           {tech && (
-            <ul class="tech">
+            <ul class="tech" data-pieces>
               {tech.map((item) => (
                 <li>{item}</li>
               ))}
@@ -40,7 +44,7 @@ const pictures: Record<string, typeof Openora> = {
               ))}
             </ol>
           )}
-          <div class="actions">
+          <div class="actions" data-pieces>
             {links.map(({ label, href }) => (
               <a class="btn" href={href} aria-label={`${label[lang]}, ${name}`}>
                 {label[lang]}
@@ -57,48 +61,42 @@ const pictures: Record<string, typeof Openora> = {
 <style>
   section {
     padding-block: var(--section);
-    scroll-margin-top: -4.5rem;
+    scroll-margin-top: -3rem;
   }
 
   .card {
     display: grid;
     align-items: center;
     gap: 2rem 4rem;
-    margin-bottom: 1.25rem;
+    margin-bottom: 1.5rem;
     padding: 1.5rem;
-    border-radius: 2.5rem;
+    border-radius: var(--radius);
+    --tilt: 1.2deg;
   }
 
-  .hero,
-  .deep {
-    background: var(--hero);
-    color: var(--on-blue);
-    --bright: #fff;
-  }
-
-  .deep {
+  .navy {
     background: var(--navy);
     color: var(--on-navy);
+    --focus: #fff;
   }
 
-  .light {
-    background: var(--ice);
+  .tint {
+    background: var(--tint);
+  }
+
+  .outline {
+    background: var(--page);
+    box-shadow: inset 0 0 0 1.5px var(--line);
   }
 
   h3 {
-    color: inherit;
     font-size: clamp(2.4rem, 5vw, 4rem);
     line-height: 1;
-    letter-spacing: -0.05em;
+    letter-spacing: -0.04em;
   }
 
-  .hero h3,
-  .deep h3 {
+  .navy h3 {
     color: #fff;
-  }
-
-  .light h3 {
-    color: var(--ink);
   }
 
   .title {
@@ -111,8 +109,8 @@ const pictures: Record<string, typeof Openora> = {
   .status {
     padding: 0.2rem 0.8rem;
     border-radius: 99px;
-    background: var(--accent);
-    color: var(--page);
+    background: var(--ice-2);
+    color: var(--ink);
     font-size: 0.95rem;
     font-weight: 600;
   }
@@ -133,10 +131,15 @@ const pictures: Record<string, typeof Openora> = {
   .tech li {
     padding: 0.2rem 0.75rem;
     border-radius: 99px;
-    background: rgb(255 255 255 / 0.16);
-    color: #fff;
+    background: var(--ice-2);
+    color: var(--ink);
     font-size: 0.95rem;
     font-weight: 500;
+  }
+
+  .navy .tech li {
+    background: var(--navy-2);
+    color: #fff;
   }
 
   .stages {
@@ -171,22 +174,9 @@ const pictures: Record<string, typeof Openora> = {
     margin-top: 1.5rem;
   }
 
-  .btn {
+  .navy .btn:not(:hover) {
     background: #fff;
-    color: var(--ocean);
-  }
-
-  .btn:hover {
-    background: var(--sky);
-  }
-
-  .light .btn {
-    background: var(--page);
-    color: var(--ink);
-  }
-
-  .light .btn:hover {
-    background: var(--ice-2);
+    color: var(--night);
   }
 
   @media (min-width: 48rem) {
@@ -195,12 +185,20 @@ const pictures: Record<string, typeof Openora> = {
       min-height: 28rem;
       padding: clamp(1.5rem, 4.5vw, 3.75rem);
     }
+
+    .tint {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    }
+
+    .tint > :first-child {
+      order: 1;
+    }
   }
 
   @media (min-width: 64rem) and (min-height: 45rem) {
     .card {
       position: sticky;
-      top: calc(6.25rem + var(--index) * 1.1rem);
+      top: calc(5.5rem + var(--index) * 1rem);
     }
 
     .card:has(:focus-visible) {

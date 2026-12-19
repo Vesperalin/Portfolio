@@ -23,19 +23,15 @@ const names = { en: 'English', pl: 'Polski' };
 
 <style>
   .switch {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    width: 5.25rem;
-    height: 2.75rem;
-    padding: 0.25rem;
-    border-radius: 99px;
-    background: var(--page);
+    display: flex;
   }
 
   a {
     display: grid;
     place-items: center;
-    border-radius: 99px;
+    min-width: 2.5rem;
+    min-height: 2.75rem;
+    border-radius: var(--small);
     color: var(--muted);
     font-size: 0.95rem;
     font-weight: 600;
@@ -47,15 +43,8 @@ const names = { en: 'English', pl: 'Polski' };
   }
 
   a[aria-current] {
-    background: var(--accent);
-    color: var(--page);
-  }
-
-  @media (forced-colors: active) {
-    a[aria-current] {
-      background: Highlight;
-      color: HighlightText;
-      forced-color-adjust: none;
-    }
+    color: var(--ink);
+    text-decoration: underline 2px;
+    text-underline-offset: 0.35em;
   }
 </style>

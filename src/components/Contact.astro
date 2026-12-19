@@ -1,4 +1,5 @@
 ---
+import { offers } from '../data/offers';
 import { links } from '../data/profile';
 import { sections } from '../data/sections';
 import { getLang, ui } from '../i18n/ui';
@@ -8,11 +9,19 @@ const lang = getLang(Astro.currentLocale);
 ---
 
 <section class="slab" id="contact">
-  <h2>{sections.contact.title[lang]}</h2>
-  <div class="row">
-    <a class="btn solid" href={`mailto:${links.email}`}>
-      {ui.writeEmail[lang]}
-    </a>
+  <h2 data-enter="left">{sections.contact.title[lang]}</h2>
+  <ul class="offers" data-enter="right" data-pieces>
+    {offers.map(({ title, text, button, subject }) => (
+      <li>
+        <h3>{title[lang]}</h3>
+        <p>{text[lang]}</p>
+        <a class="btn" href={`mailto:${links.email}?subject=${encodeURIComponent(subject[lang])}`}>
+          {button[lang]}
+        </a>
+      </li>
+    ))}
+  </ul>
+  <div class="row" data-enter="left">
     <span class="address">
       <a href={`mailto:${links.email}`}>{links.email}</a>
       <button
@@ -33,7 +42,7 @@ const lang = getLang(Astro.currentLocale);
     <p>
       © {new Date().getFullYear()} Klaudia Błażyczek. {ui.rights[lang]}
     </p>
-    <ul>
+    <ul class="links">
       <li>
         <a href={links.github}>GitHub</a>
       </li>
@@ -68,17 +77,73 @@ const lang = getLang(Astro.currentLocale);
 <style>
   section {
     margin-bottom: 0.75rem;
-    padding: clamp(2.5rem, 7vw, 6rem) clamp(1.5rem, 4.6vw, 4rem) 1.75rem;
-    background: var(--hero);
-    color: var(--on-blue);
-    --bright: #fff;
+    padding-block: clamp(2.5rem, 7vw, 6rem) 1.75rem;
+    background: var(--key);
+    color: #fff;
+    --focus: #fff;
   }
 
   h2 {
-    margin-bottom: 1.5rem;
+    margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
     color: #fff;
-    font-size: clamp(2.6rem, 8vw, 6.5rem);
-    letter-spacing: -0.055em;
+    font-size: clamp(2.5rem, 6.6vw, 5.4rem);
+  }
+
+  .offers {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: clamp(1.75rem, 3vw, 2.5rem);
+  }
+
+  .offers li {
+    --card: #fff;
+    --title: var(--night);
+    --body: #3b4658;
+    --button: var(--key);
+    --button-hover: var(--night);
+    --button-text: #fff;
+    --focus: var(--key);
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    padding: clamp(1.4rem, 3vw, 2.25rem);
+    border-radius: var(--radius);
+    background: var(--card);
+    color: var(--body);
+  }
+
+  .offers li + li {
+    --card: var(--night);
+    --title: #fff;
+    --body: var(--on-navy);
+    --button: #fff;
+    --button-hover: var(--sky);
+    --button-text: var(--night);
+    --focus: #fff;
+  }
+
+  h3 {
+    color: var(--title);
+    font-size: clamp(1.4rem, 2.3vw, 1.9rem);
+  }
+
+  .offers p {
+    margin-block: 0.6rem 1.5rem;
+    font-size: 1.08rem;
+    text-wrap: balance;
+  }
+
+  .btn {
+    margin-top: auto;
+    padding-block: 0.5rem;
+    background: var(--button);
+    color: var(--button-text);
+    white-space: normal;
+  }
+
+  .btn:hover {
+    background: var(--button-hover);
+    color: var(--button-text);
   }
 
   .row {
@@ -124,12 +189,12 @@ const lang = getLang(Astro.currentLocale);
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem 2rem;
-    margin-top: clamp(3rem, 8vw, 6.5rem);
+    margin-top: clamp(1.5rem, 2.6vw, 2.25rem);
     padding-top: 1.5rem;
     border-top: 1.5px solid rgb(255 255 255 / 0.25);
   }
 
-  ul {
+  .links {
     display: flex;
     gap: 1.5rem;
   }
@@ -141,6 +206,12 @@ const lang = getLang(Astro.currentLocale);
   }
 
   footer a:hover {
-    color: #fff;
+    text-decoration-thickness: 2px;
+  }
+
+  @media (min-width: 48rem) {
+    .offers {
+      grid-template-columns: 1fr 1fr;
+    }
   }
 </style>

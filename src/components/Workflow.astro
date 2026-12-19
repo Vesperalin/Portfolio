@@ -8,11 +8,13 @@ const lang = getLang(Astro.currentLocale);
 ---
 
 <section class="slab" id="how">
-  <h2>{sections.how.title[lang]}</h2>
-  <p class="lead">{lead[lang]}</p>
+  <h2 data-enter="left">{sections.how.title[lang]}</h2>
+  <p class="lead" data-enter="left">
+    {lead[lang]}
+  </p>
   <div class="flow" data-play="again">
-    <div class="agents">
-      <ol>
+    <div class="agents" data-enter="left">
+      <ol data-pieces>
         {agents.map(({ icon, name, text, withMe }, index) => (
           <li class="step" style={`--index: ${index}`}>
             <div class="node">
@@ -28,7 +30,7 @@ const lang = getLang(Astro.currentLocale);
           </li>
         ))}
       </ol>
-      <div class="kit">
+      <div class="kit" data-pieces>
         <h3>{kitTitle[lang]}</h3>
         <ul>
           {kit.map(({ icon, name, text }) => (
@@ -43,14 +45,14 @@ const lang = getLang(Astro.currentLocale);
         </ul>
       </div>
     </div>
-    <div class="step side me" style={`--index: ${agents.length}`}>
+    <div class="step side me" style={`--index: ${agents.length}`} data-enter="right">
       <div class="node">
         <Icon name={me.icon} />
       </div>
       <b>{me.name[lang]}</b>
       <span>{me.text[lang]}</span>
     </div>
-    <div class="step side merge" style={`--index: ${agents.length + 1}`}>
+    <div class="step side merge" style={`--index: ${agents.length + 1}`} data-enter="right">
       <div class="node">
         <Icon name={merge.icon} />
       </div>
@@ -63,15 +65,11 @@ const lang = getLang(Astro.currentLocale);
 <style>
   section {
     padding-block: var(--section);
-    padding-inline: clamp(1rem, 4vw, 3.5rem);
-    background: var(--deep);
-    color: var(--on-navy);
+    background: var(--ice);
   }
 
-  h2,
-  h3,
   b {
-    color: #fff;
+    color: var(--ink);
   }
 
   h2 {
@@ -82,6 +80,7 @@ const lang = getLang(Astro.currentLocale);
     max-width: 52ch;
     margin-bottom: clamp(2rem, 4vw, 3.25rem);
     font-size: 1.2rem;
+    text-wrap: balance;
   }
 
   .flow {
@@ -97,8 +96,8 @@ const lang = getLang(Astro.currentLocale);
     display: grid;
     gap: 2rem 1.5rem;
     padding: var(--pad);
-    border-radius: 2rem;
-    background: var(--deep-2);
+    border-radius: var(--radius);
+    background: var(--page);
   }
 
   ol {
@@ -129,9 +128,9 @@ const lang = getLang(Astro.currentLocale);
     place-items: center;
     width: var(--node);
     height: var(--node);
-    border-radius: 1.4rem;
-    background: var(--sky);
-    color: var(--navy);
+    border-radius: 1.2rem;
+    background: var(--ice-2);
+    color: var(--ink);
   }
 
   .node :global(.icon) {
@@ -147,8 +146,8 @@ const lang = getLang(Astro.currentLocale);
     width: 2rem;
     height: 2rem;
     border-radius: 50%;
-    outline: 4px solid var(--bright);
-    background: #fff;
+    background: var(--key);
+    color: #fff;
   }
 
   .node i :global(.icon) {
@@ -157,14 +156,19 @@ const lang = getLang(Astro.currentLocale);
 
   .me .node {
     border-radius: 50%;
-    outline: 0.5rem solid var(--bright);
-    background: #fff;
+    outline: 0.4rem solid light-dark(#bcd2ff, #16377f);
+    background: var(--key);
+    color: #fff;
+  }
+
+  .merge {
+    --wait: 0.12s;
   }
 
   .merge .node {
     border-radius: 50%;
-    background: var(--bright);
-    color: var(--night);
+    background: var(--navy);
+    color: #fff;
   }
 
   .step b {
@@ -179,9 +183,9 @@ const lang = getLang(Astro.currentLocale);
     position: absolute;
     top: var(--node);
     bottom: calc(var(--gap) * -1);
-    left: calc(var(--node) / 2 - 2px);
-    width: 4px;
-    background: var(--sky);
+    left: calc(var(--node) / 2 - 1.5px);
+    width: 3px;
+    background: var(--edge);
   }
 
   h3 {
@@ -198,9 +202,10 @@ const lang = getLang(Astro.currentLocale);
 
   .kit li {
     padding: 1rem 1.15rem 1.1rem;
-    border-radius: 1.25rem;
-    background: var(--deep);
+    border-radius: var(--small);
+    background: var(--ice);
     line-height: 1.4;
+    text-wrap: balance;
   }
 
   .kit b {
@@ -210,10 +215,6 @@ const lang = getLang(Astro.currentLocale);
     margin-bottom: 0.25rem;
     font-size: 1.1rem;
     font-weight: 600;
-  }
-
-  .kit :global(.icon) {
-    color: var(--sky);
   }
 
   @media (min-width: 40rem) and (max-width: 63.99rem) {
@@ -267,12 +268,12 @@ const lang = getLang(Astro.currentLocale);
     .me::after {
       content: '';
       position: absolute;
-      top: calc(var(--node) / 2 - 2px);
+      top: calc(var(--node) / 2 - 1.5px);
       bottom: auto;
       left: calc(50% + var(--node) / 2);
       width: calc(100% - var(--node));
-      height: 4px;
-      background: var(--sky);
+      height: 3px;
+      background: var(--edge);
     }
 
     li.step:last-child::after {

@@ -10,14 +10,22 @@ export default defineConfig({
   },
   fonts: [
     {
-      name: 'Google Sans Flex',
+      name: 'Funnel Sans',
       cssVariable: '--font',
       provider: fontProviders.google(),
-      weights: ['400 800'],
+      weights: ['400 600'],
       styles: ['normal'],
       subsets: ['latin', 'latin-ext'],
       fallbacks: ['system-ui', 'sans-serif'],
-      options: { experimental: { variableAxis: { ROND: ['100'] } } },
+    },
+    {
+      name: 'Funnel Display',
+      cssVariable: '--display',
+      provider: fontProviders.google(),
+      weights: ['500 600'],
+      styles: ['normal'],
+      subsets: ['latin', 'latin-ext'],
+      fallbacks: ['system-ui', 'sans-serif'],
     },
   ],
 });

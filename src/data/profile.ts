@@ -6,15 +6,25 @@ export const links = {
   linkedin: 'https://www.linkedin.com/in/klaudia-blazyczek/',
 };
 
-export const intro: Text = {
-  en: 'I build web apps in React and TypeScript, and I work with AI agents every day. 4.5 years of commercial experience, based in Wrocław.',
-  pl: 'Buduję aplikacje webowe w\u00a0React i\u00a0TypeScript, na co dzień z\u00a0agentami AI. 4,5 roku komercyjnego doświadczenia, Wrocław.',
-};
+export const intro: Text[] = [
+  {
+    en: 'I build tailor-made fullstack web apps.',
+    pl: 'Buduję fullstackowe aplikacje webowe szyte na\u00a0miarę.',
+  },
+  {
+    en: 'Fast, easy to use and ready to grow.',
+    pl: 'Szybkie, wygodne w\u00a0użyciu i\u00a0gotowe na\u00a0rozwój.',
+  },
+  {
+    en: 'Every day with React, TypeScript and\u00a0Node.js.',
+    pl: 'Na co dzień React, TypeScript i\u00a0Node.js.',
+  },
+];
 
 export const about: Text[] = [
   {
-    en: 'My main field is frontend. Lately my work reaches further into the backend, and I build features in Node.js end to end, from the database to the UI.',
-    pl: 'Moja główna specjalizacja to frontend. Ostatnio coraz częściej wchodzę też w backend i buduję funkcje w Node.js od początku do końca, od bazy danych po interfejs.',
+    en: 'I work in web development. My main field is frontend, and I also build features in Node.js end to end, from the database to the UI.',
+    pl: 'Zajmuję się web developmentem. Moja główna specjalizacja to frontend, ale buduję też funkcje w Node.js od początku do końca, od bazy danych po interfejs.',
   },
   {
     en: 'I aim for software that feels obvious to the people using it and stays easy to change for the people maintaining it.',

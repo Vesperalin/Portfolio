@@ -9,8 +9,8 @@ const lang = getLang(Astro.currentLocale);
 ---
 
 <section class="wrap" id="tech">
-  <h2>{sections.tech.title[lang]}</h2>
-  <div class="shelf">
+  <h2 data-enter="left">{sections.tech.title[lang]}</h2>
+  <div class="shelf" data-enter="right" data-pieces>
     {tech.map(({ id, title, items }, index) => (
       <details name="tech" class={id} open={index === 0}>
         <summary>
@@ -62,40 +62,26 @@ const lang = getLang(Astro.currentLocale);
 
   details {
     --icon: 2rem;
+    --panel: var(--ice-2);
+    --panel-text: var(--ink);
     overflow: hidden;
-    border-radius: 1.75rem;
+    border-radius: var(--radius);
     background: var(--panel);
     color: var(--panel-text);
   }
 
   .frontend {
-    --panel: light-dark(var(--blue), #2f6fce);
+    --panel: var(--key);
     --panel-text: #fff;
   }
 
-  .data {
-    --panel: var(--sky);
-    --panel-text: var(--navy);
-  }
-
-  .ui {
-    --panel: var(--bright);
-    --panel-text: var(--night);
-  }
-
   .backend {
-    --panel: light-dark(var(--navy), #f1f6fd);
-    --panel-text: light-dark(#fff, var(--navy));
+    --panel: light-dark(var(--sky), #33476b);
   }
 
+  .ui,
   .testing {
-    --panel: light-dark(#d3e3f9, #3d5f97);
-    --panel-text: light-dark(var(--ocean), #fff);
-  }
-
-  .tooling {
-    --panel: light-dark(#fff, #1d3d73);
-    --panel-text: light-dark(var(--ocean), #fff);
+    --panel: var(--tint);
   }
 
   summary {
@@ -158,7 +144,6 @@ const lang = getLang(Astro.currentLocale);
       --icon: 2.5rem;
       flex: 1 1 0;
       min-width: 0;
-      border-radius: 2.25rem;
     }
 
     details[open] {

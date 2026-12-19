@@ -23,18 +23,27 @@ const lang = getLang(Astro.currentLocale);
       <ThemeSwitch />
     </div>
   </div>
+  <span class="marker" aria-hidden="true"></span>
 </header>
 
 <script>
   import { find } from '../lib/dom';
 
   const nav = find('#nav', HTMLElement);
+  const marker = find('.marker', HTMLElement);
   const otherLang = find('[data-lang]:not([aria-current])', HTMLAnchorElement);
 
   nav.addEventListener('click', ({ target }) => {
     if (target instanceof Element && target.closest('a')) nav.hidePopover();
   });
   matchMedia('(min-width: 58rem)').addEventListener('change', () => nav.hidePopover());
+
+  const moveMarker = () => {
+    const current = nav.querySelector('[aria-current]')?.getBoundingClientRect();
+    if (current) marker.style.setProperty('--x', `${current.left}px`);
+    marker.style.setProperty('--width', `${current?.width ?? 0}px`);
+  };
+  new ResizeObserver(moveMarker).observe(nav);
 
   const spy = new IntersectionObserver(
     (entries) => {
@@ -48,6 +57,7 @@ const lang = getLang(Astro.currentLocale);
           if (otherLang.hash === `#${target.id}`) otherLang.hash = '';
         }
       }
+      moveMarker();
     },
     { rootMargin: '-45% 0px -54%' },
   );
@@ -58,15 +68,8 @@ const lang = getLang(Astro.currentLocale);
   header {
     position: sticky;
     z-index: 10;
-    top: 0.75rem;
-    margin-top: 0.75rem;
-  }
-
-  header::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: -0.75rem 0 50%;
+    top: 0;
+    border-bottom: 1.5px solid var(--line);
     background: var(--page);
   }
 
@@ -75,12 +78,13 @@ const lang = getLang(Astro.currentLocale);
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
-    width: min(100% - 1.5rem, 82rem);
+    width: min(100% - 2.5rem, 76rem);
     height: 4.25rem;
     margin-inline: auto;
-    padding: 0 0.85rem;
-    border-radius: 99px;
-    background: var(--ice);
+  }
+
+  .marker {
+    display: none;
   }
 
   .prefs {
@@ -95,19 +99,19 @@ const lang = getLang(Astro.currentLocale);
     width: 2.75rem;
     height: 2.75rem;
     padding: 0;
-    border-radius: 50%;
-    background: var(--page);
+    border-radius: var(--small);
+    background: var(--ice);
     color: var(--ink);
   }
 
   nav {
     position: fixed;
-    inset: 5.75rem 0.75rem auto;
+    inset: 5rem 0.75rem auto;
     width: auto;
-    max-height: calc(100dvh - 6.5rem);
+    max-height: calc(100dvh - 5.75rem);
     padding: 0.75rem;
     border: 0;
-    border-radius: 1.75rem;
+    border-radius: var(--radius);
     background: var(--ice);
   }
 
@@ -121,15 +125,13 @@ const lang = getLang(Astro.currentLocale);
 
   nav a {
     padding: 0.8rem 1.1rem;
-    border-radius: 99px;
+    border-radius: var(--small);
     color: var(--text);
     font-size: 1.2rem;
     font-weight: 500;
     text-decoration: none;
     white-space: nowrap;
-    transition:
-      background-color 0.25s,
-      color 0.25s;
+    transition: color 0.2s;
   }
 
   nav a:hover {
@@ -151,17 +153,37 @@ const lang = getLang(Astro.currentLocale);
     nav:popover-open {
       position: static;
       display: flex;
+      gap: 0.4rem;
+      margin-left: -0.8rem;
       padding: 0;
       overflow: visible;
+      background: none;
     }
 
-    nav a {
-      padding: 0.45rem 0.9rem;
+    nav a,
+    nav a:is(:hover, [aria-current]) {
+      padding: 0.6rem 0.8rem;
+      background: none;
       font-size: 1rem;
     }
 
-    .prefs {
-      gap: 0.6rem;
+    .marker {
+      position: absolute;
+      bottom: -1.5px;
+      left: 0.8rem;
+      display: block;
+      width: max(0px, var(--width, 0px) - 1.6rem);
+      height: 3px;
+      translate: var(--x, 0) 0;
+      background: var(--key);
+    }
+  }
+
+  @media (min-width: 58rem) and (prefers-reduced-motion: no-preference) {
+    .marker {
+      transition:
+        translate 0.45s cubic-bezier(0.3, 0.9, 0.3, 1),
+        width 0.45s cubic-bezier(0.3, 0.9, 0.3, 1);
     }
   }
 </style>

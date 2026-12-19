@@ -23,6 +23,6 @@ export const sections = {
   },
   contact: {
     nav: { en: 'Contact', pl: 'Kontakt' },
-    title: { en: 'Write to me', pl: 'Napisz do mnie' },
+    title: { en: "Let's work together", pl: 'Zróbmy coś razem' },
   },
 } satisfies Record<string, { nav: Text; title: Text }>;

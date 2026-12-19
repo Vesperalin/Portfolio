@@ -7,8 +7,8 @@ interface Job {
   to?: string;
   when: Text;
   text?: Text;
-  clients?: { name: Text; text: Text }[];
-  tech?: string;
+  work?: { name: Text; text: Text }[];
+  tech?: { area?: string; items: string }[];
 }
 
 export const jobs: Job[] = [
@@ -21,7 +21,7 @@ export const jobs: Job[] = [
       en: 'Frontend and fullstack work on three client products, plus code review for the team.',
       pl: 'Frontend i fullstack dla trzech produktów klientów oraz code review w zespole.',
     },
-    clients: [
+    work: [
       {
         name: {
           en: 'Licensed real-money iGaming platform.',
@@ -52,8 +52,27 @@ export const jobs: Job[] = [
           pl: 'Aplikacja dla użytkowników i panel do zarządzania treściami.',
         },
       },
+      {
+        name: {
+          en: 'Openora, an open-source framework.',
+          pl: 'Openora, framework open source.',
+        },
+        text: {
+          en: 'Backend modules in Node.js: authentication, support chat, account tiers and email.',
+          pl: 'Moduły backendu w Node.js: uwierzytelnianie, czat obsługi klienta, poziomy konta i maile.',
+        },
+      },
     ],
-    tech: 'React, Next.js, TypeScript, TanStack, Tailwind CSS, Vitest',
+    tech: [
+      {
+        area: 'Frontend',
+        items: 'React, Next.js, TypeScript, Vite, TanStack, Tailwind CSS, React Email, Vitest',
+      },
+      {
+        area: 'Backend',
+        items: 'Node.js, Hono, oRPC, Zod, Drizzle, PostgreSQL, Redis, BullMQ',
+      },
+    ],
   },
   {
     name: 'Openora',
@@ -71,7 +90,12 @@ export const jobs: Job[] = [
       en: 'Features of an AdTech/MarTech platform, with a focus on performance. Unit and integration tests, code review. I also refined tasks and worked closely with QA, UI/UX designers and product managers.',
       pl: 'Funkcje platformy AdTech/MarTech z naciskiem na wydajność. Testy jednostkowe i integracyjne, code review. Doprecyzowywałam też zadania i pracowałam blisko z QA, projektantami UX/UI i product managerami.',
     },
-    tech: 'React, TypeScript, Redux Toolkit, RTK Query, styled-components, Ant Design, dnd kit, Jest, Vitest, MSW',
+    tech: [
+      {
+        items:
+          'React, TypeScript, Redux Toolkit, RTK Query, styled-components, Ant Design, dnd kit, Jest, Vitest, MSW',
+      },
+    ],
   },
   {
     name: 'Clearcode',
@@ -83,7 +107,7 @@ export const jobs: Job[] = [
       en: 'Features of a large AdTech/MarTech app for international clients. Unit and integration tests, code review, work in Scrum and Kanban. I joined as an intern and became a junior developer in September 2022.',
       pl: 'Funkcje dużej aplikacji AdTech/MarTech dla klientów międzynarodowych. Testy jednostkowe i integracyjne, code review, praca w Scrumie i Kanbanie. Zaczęłam od stażu, od września 2022 jako junior developerka.',
     },
-    tech: 'React, TypeScript, Jest, Vitest, MSW',
+    tech: [{ items: 'React, TypeScript, Jest, Vitest, MSW' }],
   },
 ];
 

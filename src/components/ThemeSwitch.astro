@@ -67,67 +67,26 @@ const lang = getLang(Astro.currentLocale);
 
 <style>
   button {
-    position: relative;
     display: grid;
-    grid-template-columns: 1fr 1fr;
     place-items: center;
-    width: 4.85rem;
+    width: 2.75rem;
     height: 2.75rem;
-    padding: 0.25rem;
-    border-radius: 99px;
-    background: var(--page);
-    color: var(--muted);
-  }
-
-  :root:not([data-theme]) button {
-    display: none;
-  }
-
-  button::before {
-    content: '';
-    position: absolute;
-    inset: 0.25rem auto 0.25rem 0.25rem;
-    width: calc(50% - 0.25rem);
-    border-radius: 99px;
-    background: var(--accent);
-  }
-
-  :root[data-theme='dark'] button::before {
-    translate: 100% 0;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    button::before {
-      transition: translate 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
-    }
-  }
-
-  button :global(.icon) {
-    position: relative;
-    width: 1.1rem;
-  }
-
-  button:hover {
+    padding: 0;
+    border-radius: var(--small);
     color: var(--ink);
   }
 
-  :root[data-theme='light'] button :global(.icon:first-child),
-  :root[data-theme='dark'] button :global(.icon:last-child) {
-    color: var(--page);
+  button:hover {
+    background: var(--ice);
   }
 
-  @media (forced-colors: active) {
-    button::before {
-      background: Highlight;
-    }
+  button :global(.icon) {
+    width: 1.3rem;
+  }
 
-    button :global(.icon) {
-      color: ButtonText;
-    }
-
-    :root[data-theme='light'] button :global(.icon:first-child),
-    :root[data-theme='dark'] button :global(.icon:last-child) {
-      color: HighlightText;
-    }
+  :root:not([data-theme]) button,
+  :root[data-theme='light'] button :global(.icon:last-child),
+  :root[data-theme='dark'] button :global(.icon:first-child) {
+    display: none;
   }
 </style>
