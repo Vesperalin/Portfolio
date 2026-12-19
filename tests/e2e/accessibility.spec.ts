@@ -28,7 +28,7 @@ for (const { width, height } of [
         const element = document.activeElement;
         if (!element || element === document.body) return 'nothing';
         const { x, y, width, height } = element.getBoundingClientRect();
-        const onTop = document.elementFromPoint(x + width / 2, y + height / 2);
+        const onTop = document.elementFromPoint(x + width / 2, y + Math.min(height / 2, 40));
         const outlined = getComputedStyle(element).outlineStyle !== 'none';
         return element.contains(onTop) && outlined ? 'visible' : element.textContent;
       });

@@ -43,7 +43,7 @@
 }
 
 html {
-  scroll-padding-top: 7rem;
+  scroll-padding-block: 7rem 5rem;
 }
 
 @media (prefers-reduced-motion: no-preference) {
