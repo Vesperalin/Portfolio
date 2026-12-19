@@ -1,6 +1,6 @@
 # Portfolio
 
-Personal site of Klaudia Błażyczek, in English and Polish. Built with Astro and TypeScript, hosted on Vercel.
+Personal site of Klaudia Błażyczek, in English and Polish. Built with Astro and TypeScript, hosted on Vercel: https://klaudia-blazyczek.vercel.app
 
 ## Run it
 

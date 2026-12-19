@@ -3,8 +3,7 @@
     "collect": {
       "staticDistDir": "./dist",
       "url": ["http://localhost/", "http://localhost/pl/"],
-      "numberOfRuns": 3,
-      "settings": { "skipAudits": ["is-crawlable"] }
+      "numberOfRuns": 3
     },
     "assert": {
       "aggregationMethod": "median",

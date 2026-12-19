@@ -10,6 +10,7 @@ test.each([
 ])('$lang page tells search engines its address and both languages', ({ lang, file, url }) => {
   const html = read(file);
 
+  expect(html).not.toContain('noindex');
   expect(html).toContain(`<link rel="canonical" href="${url}">`);
   expect(html).toContain(`<link rel="alternate" hreflang="en" href="${site}/">`);
   expect(html).toContain(`<link rel="alternate" hreflang="pl" href="${site}/pl/">`);
