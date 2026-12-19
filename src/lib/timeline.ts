@@ -1,10 +1,15 @@
+interface Period {
+  from: string;
+  to?: string;
+}
+
 const month = (date: string) => {
-  const [year, number] = date.split('-').map(Number);
-  return year * 12 + number - 1;
+  const day = new Date(date);
+  return day.getUTCFullYear() * 12 + day.getUTCMonth();
 };
 
-export const timeline = (jobs: { from: string; to?: string }[], today: Date) => {
-  const start = Math.min(...jobs.map((job) => month(job.from)));
+export const timeline = (jobs: Period[], today: Date) => {
+  const start = Math.min(...jobs.map(({ from }) => month(from)));
   const firstYear = Math.floor(start / 12);
   const lastYear = today.getFullYear();
   const now = lastYear * 12 + today.getMonth();
@@ -18,11 +23,12 @@ export const timeline = (jobs: { from: string; to?: string }[], today: Date) => 
       const year = firstYear + index;
       return { year, style: place(Math.max(start, year * 12), year * 12 + 11) };
     }),
-    bar: ({ from, to }: { from: string; to?: string }) => {
+    bar: ({ from, to }: Period) => {
       const end = to ? month(to) : now;
       return {
         style: place(month(from), end),
-        years: [Math.floor(month(from) / 12), Math.floor(end / 12)],
+        firstYear: Math.floor(month(from) / 12),
+        lastYear: Math.floor(end / 12),
       };
     },
   };

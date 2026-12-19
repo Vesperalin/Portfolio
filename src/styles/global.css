@@ -7,7 +7,7 @@
   --ink: light-dark(#0f1c30, #f1f6fd);
   --text: light-dark(#3a4759, #c3d0e2);
   --muted: light-dark(#52617a, #9db0cc);
-  --accent: light-dark(#1e4f96, #8fbcf8);
+  --accent: light-dark(var(--blue), #8fbcf8);
   --night: #04122a;
   --navy: #0c2145;
   --ocean: #12366d;
@@ -16,11 +16,12 @@
   --on-blue: #dce9fb;
   --bright: #3d86e8;
   --sky: #a9caf7;
-  --hero: light-dark(#1e4f96, #1b4c92);
-  --deep: light-dark(#0c2145, #12274c);
+  --hero: light-dark(var(--blue), #1b4c92);
+  --deep: light-dark(var(--navy), #12274c);
   --deep-2: light-dark(#173566, #1d3d73);
   --bar: light-dark(#b3cef5, #2d5591);
   --mark: light-dark(#5b8fd9, #6f9fe0);
+  --section: clamp(4.5rem, 9vw, 8rem);
 }
 
 [data-theme='light'] {
@@ -148,7 +149,7 @@ button {
 
 .btn.solid {
   background: #fff;
-  color: #12366d;
+  color: var(--ocean);
 }
 
 .btn.solid:hover {

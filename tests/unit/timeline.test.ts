@@ -9,9 +9,9 @@ test('places jobs and years from the first job to the end of this year', () => {
 
   expect(months).toBe(55);
   expect(years.map(({ year }) => year)).toEqual([2022, 2023, 2024, 2025, 2026]);
-  expect(years[0].style).toBe('--from: 1; --len: 7');
-  expect(bar(first)).toEqual({ style: '--from: 1; --len: 33', years: [2022, 2025] });
-  expect(bar(current)).toEqual({ style: '--from: 44; --len: 12', years: [2026, 2026] });
+  expect(years[0]?.style).toBe('--from: 1; --len: 7');
+  expect(bar(first)).toEqual({ style: '--from: 1; --len: 33', firstYear: 2022, lastYear: 2025 });
+  expect(bar(current)).toEqual({ style: '--from: 44; --len: 12', firstYear: 2026, lastYear: 2026 });
 });
 
 test('a current job ends in the month of the build', () => {

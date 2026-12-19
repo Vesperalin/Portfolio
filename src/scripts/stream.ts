@@ -1,17 +1,49 @@
 import { find } from '../lib/dom';
 
 const WIDE_FROM = 600;
-const WIDE_LINE = 0.6;
-const TALL_LINE = 0.42;
+const SPEED = 0.045;
+const LONGEST_FRAME = 50;
 
-const tones = [
-  ['#ffffff', '#12366d'],
-  ['#a9caf7', '#0c2145'],
-  ['#3a74c8', '#ffffff'],
-  ['#12366d', '#cfe0f8'],
+const wide = {
+  line: 0.6,
+  font: 14,
+  firstRow: 34,
+  rowHeight: 36,
+  before: 260,
+  after: 420,
+  padding: 18,
+  gap: 6,
+  indent: 24,
+};
+
+const tall = {
+  line: 0.42,
+  font: 13,
+  smallestFont: 8,
+  rowSpace: 13,
+  margin: 16,
+  before: 60,
+  after: 20,
+  padding: 9,
+  gap: 3,
+  indent: 11,
+};
+
+type NonEmpty<T> = [T, ...T[]];
+
+interface Tone {
+  background: string;
+  color: string;
+}
+
+const tones: NonEmpty<Tone> = [
+  { background: '#ffffff', color: '#12366d' },
+  { background: '#a9caf7', color: '#0c2145' },
+  { background: '#3a74c8', color: '#ffffff' },
+  { background: '#12366d', color: '#cfe0f8' },
 ];
 
-const lines = [
+const lines: NonEmpty<string> = [
   'const user = await getUser(id)',
   'if (!user) return null',
   'export function Button({ label })',
@@ -25,7 +57,7 @@ const lines = [
   'useEffect(() => subscribe(id), [id])',
   "test('adds points', async () => {",
   'rows.map((row) => row.id)',
-].map((line) => line.split(' '));
+];
 
 const file = `export function Team({ id }) {
   const { data } = useTeam(id)
@@ -52,7 +84,7 @@ interface Piece {
   word: string;
   x: number;
   width: number;
-  tone: string[];
+  tone: Tone;
   dx: number;
   dy: number;
   spin: number;
@@ -102,7 +134,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const state: State = {
   width: 0,
   height: 0,
-  fontSize: 14,
+  fontSize: wide.font,
   rows: [],
   time: 0,
   last: 0,
@@ -110,6 +142,8 @@ const state: State = {
   visible: true,
   paused: false,
 };
+
+const pick = <T>(items: NonEmpty<T>, index: number) => items[index % items.length] ?? items[0];
 
 const createRandom = () => {
   const generator = { seed: 1 };
@@ -141,7 +175,7 @@ const place = (words: string[], { start, padding, gap, random }: Placement) =>
         word,
         x: end,
         width: context.measureText(word).width + padding,
-        tone: tones[Math.floor(random() * tones.length)],
+        tone: pick(tones, Math.floor(random() * tones.length)),
         dx: random() - 0.5,
         dy: random() - 0.5,
         spin: random() - 0.5,
@@ -153,17 +187,16 @@ const place = (words: string[], { start, padding, gap, random }: Placement) =>
 
 const paint = (piece: Piece, { x, y, turn, scale, opacity }: Look) => {
   const height = state.fontSize + 10;
-  const [background, color] = piece.tone;
   context.save();
   context.translate(x, y);
   context.rotate(turn);
   context.scale(scale, scale);
   context.globalAlpha = opacity;
-  context.fillStyle = background;
+  context.fillStyle = piece.tone.background;
   context.beginPath();
   context.roundRect(-piece.width / 2, -height / 2, piece.width, height, 8);
   context.fill();
-  context.fillStyle = color;
+  context.fillStyle = piece.tone.color;
   context.fillText(piece.word, 0, 1);
   context.restore();
 };
@@ -172,62 +205,60 @@ const layoutWide = () => {
   const random = createRandom();
 
   const fill = (x: number, line: number): { pieces: Piece[]; length: number } => {
-    if (x >= state.width + 420) return { pieces: [], length: x };
-    const start = x + Math.floor(random() * 3) * 24;
-    const { pieces, end } = place(lines[line % lines.length], {
-      start,
-      padding: 18,
-      gap: 6,
-      random,
-    });
+    if (x >= state.width + wide.after) return { pieces: [], length: x };
+    const start = x + Math.floor(random() * 3) * wide.indent;
+    const { pieces, end } = place(pick(lines, line).split(' '), { ...wide, start, random });
     const rest = fill(end + 70 + random() * 80, line + 1);
     return { pieces: [...pieces, ...rest.pieces], length: rest.length };
   };
 
-  setFont(14);
-  state.rows = Array.from({ length: Math.ceil((state.height - 20) / 36) }, (_, index) => ({
-    y: 34 + index * 36,
+  setFont(wide.font);
+  const count = Math.ceil((state.height - 20) / wide.rowHeight);
+  state.rows = Array.from({ length: count }, (_, index) => ({
+    y: wide.firstRow + index * wide.rowHeight,
     ...fill(0, index * 5),
   }));
 };
 
+const lookWide = (piece: Piece, row: Row): Look => {
+  const line = state.width * wide.line;
+  const middle = ((piece.x + state.time) % row.length) - wide.before + piece.width / 2;
+  const loose = ease((line - 20 - middle) / (line * 0.85));
+  const near = Math.max(0, 1 - Math.abs(middle - line) / 55);
+  const turn = piece.spin * 2.6 * loose;
+  const top = (Math.abs(Math.sin(turn)) * piece.width) / 2 + 16;
+  const float = Math.sin(state.time / 55 + piece.spin * 9) * 10;
+  const y = row.y + (piece.dy * 230 + float) * loose;
+  return {
+    x: middle + piece.dx * 160 * loose,
+    y: y < top ? 2 * top - y : y,
+    turn,
+    scale: 1 + 0.14 * near,
+    opacity: 1 - 0.6 * loose,
+  };
+};
+
 const drawWide = () => {
-  const { width, time } = state;
-  const line = width * WIDE_LINE;
   for (const row of state.rows) {
-    for (const piece of row.pieces) {
-      const middle = ((piece.x + time) % row.length) - 260 + piece.width / 2;
-      const loose = ease((line - 20 - middle) / (line * 0.85));
-      const turn = piece.spin * 2.6 * loose;
-      const top = (Math.abs(Math.sin(turn)) * piece.width) / 2 + 16;
-      const y = row.y + (piece.dy * 230 + Math.sin(time / 55 + piece.spin * 9) * 10) * loose;
-      const near = Math.max(0, 1 - Math.abs(middle - line) / 55);
-      paint(piece, {
-        x: middle + piece.dx * 160 * loose,
-        y: y < top ? 2 * top - y : y,
-        turn,
-        scale: 1 + 0.14 * near,
-        opacity: 1 - 0.6 * loose,
-      });
-    }
+    for (const piece of row.pieces) paint(piece, lookWide(piece, row));
   }
 };
 
 const layoutTall = () => {
-  const start = 16;
-
   const build = (size: number) => {
     const random = createRandom();
     setFont(size);
     return file.map(({ indent, words }) =>
-      place(words, { start: start + indent * 11, padding: 9, gap: 3, random }),
+      place(words, { ...tall, start: tall.margin + indent * tall.indent, random }),
     );
   };
   const fits = (size: number) =>
-    Math.max(...build(size).map(({ end }) => end)) <= state.width - start;
+    Math.max(...build(size).map(({ end }) => end)) <= state.width - tall.margin;
 
-  const size = Array.from({ length: 10 }, (_, index) => 13 - index / 2).find(fits) ?? 8;
-  const rowHeight = size + 13;
+  const steps = (tall.font - tall.smallestFont) * 2;
+  const sizes = Array.from({ length: steps }, (_, index) => tall.font - index / 2);
+  const size = sizes.find(fits) ?? tall.smallestFont;
+  const rowHeight = size + tall.rowSpace;
   state.rows = build(size).map(({ pieces }, index) => ({
     y: index * rowHeight,
     length: file.length * rowHeight,
@@ -235,31 +266,33 @@ const layoutTall = () => {
   }));
 };
 
+const lookTall = (piece: Piece, y: number): Look => {
+  const { width, height, time } = state;
+  const line = height * tall.line;
+  const loose = ease((line - 14 - y) / Math.max(line * 0.8, 60));
+  const near = Math.max(0, 1 - Math.abs(y - line) / 26);
+  const turn = piece.spin * 2.4 * loose;
+  const half = (Math.abs(Math.cos(turn)) * piece.width) / 2 + 6;
+  const float = Math.sin(time / 50 + piece.spin * 9) * 8;
+  const x = piece.x + piece.width / 2 + (piece.dx * width * 0.9 + float) * loose;
+  return {
+    x: x + (clamp(x, half, width - half) - x) * loose,
+    y: y + piece.dy * 70 * loose,
+    turn,
+    scale: 1 + 0.1 * near,
+    opacity: 1 - 0.55 * loose,
+  };
+};
+
 const drawTall = () => {
-  const { width, height, time, rows } = state;
-  const line = height * TALL_LINE;
-  const { length } = rows[0];
-  const copies = Math.ceil((height + 120) / length) + 1;
+  const length = state.rows[0]?.length ?? 1;
+  const copies = Math.ceil((state.height + 120) / length) + 1;
   for (const copy of Array(copies).keys()) {
-    for (const row of rows) {
-      const y = ((row.y + copy * length + time * 0.55) % (copies * length)) - 60;
-      if (y > height + 20) continue;
-      const loose = ease((line - 14 - y) / Math.max(line * 0.8, 60));
-      const near = Math.max(0, 1 - Math.abs(y - line) / 26);
-      for (const piece of row.pieces) {
-        const turn = piece.spin * 2.4 * loose;
-        const half = (Math.abs(Math.cos(turn)) * piece.width) / 2 + 6;
-        const middle = piece.x + piece.width / 2;
-        const drift = piece.dx * width * 0.9 + Math.sin(time / 50 + piece.spin * 9) * 8;
-        const x = middle + drift * loose;
-        paint(piece, {
-          x: x + (clamp(x, half, width - half) - x) * loose,
-          y: y + piece.dy * 70 * loose,
-          turn,
-          scale: 1 + 0.1 * near,
-          opacity: 1 - 0.55 * loose,
-        });
-      }
+    for (const row of state.rows) {
+      const travelled = row.y + copy * length + state.time * 0.55;
+      const y = (travelled % (copies * length)) - tall.before;
+      if (y > state.height + tall.after) continue;
+      for (const piece of row.pieces) paint(piece, lookTall(piece, y));
     }
   }
 };
@@ -271,7 +304,7 @@ const draw = () => {
 };
 
 const step = (now: number) => {
-  state.time += clamp(now - state.last, 0, 50) * 0.045;
+  state.time += clamp(now - state.last, 0, LONGEST_FRAME) * SPEED;
   state.last = now;
   draw();
   state.frame = requestAnimationFrame(step);
@@ -296,8 +329,8 @@ new ResizeObserver(() => {
   draw();
 }).observe(canvas);
 
-new IntersectionObserver(([entry]) => {
-  state.visible = entry.isIntersecting;
+new IntersectionObserver((entries) => {
+  state.visible = entries.at(-1)?.isIntersecting ?? true;
   update();
 }).observe(canvas);
 

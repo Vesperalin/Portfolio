@@ -5,6 +5,7 @@ Rules for all code in this project. The ones marked **(lint)** are checked by ES
 ## TypeScript
 
 - No type assertions: no `as`, no `<Type>value` **(lint)**. Only `as const` is allowed. To narrow a type, use `instanceof`, `typeof`, `in` or a small function that checks the value.
+- An item read from a list by its index may be missing, and TypeScript checks it (`noUncheckedIndexedAccess`).
 - No `!` after a value that can be empty **(lint)**. Handle the empty case: `?.`, `??`, or an error with a clear message.
 - No `any` **(lint)**. Use `unknown` and narrow it.
 - No `let` **(lint)**. Compute a value once with `const`, an array method or a small function. A value that really changes over time, such as an animation clock, lives in one typed `const state` object.
@@ -34,6 +35,7 @@ Rules for all code in this project. The ones marked **(lint)** are checked by ES
 - Props are described by `interface Props`.
 - Content lives in `src/data`, labels in `src/i18n/ui.ts`. Components contain no texts of their own, except proper names and labels inside a drawing.
 - Read the language with `getLang(Astro.currentLocale)`.
+- Line icons come from `src/data/icons.ts` through `Icon`.
 - Before adding something, look for it in `src/components`, `src/lib` and `src/styles/global.css`.
 - A new dependency needs a reason that a few lines of code cannot cover.
 
@@ -50,7 +52,7 @@ Rules for all code in this project. The ones marked **(lint)** are checked by ES
 - Styles are scoped to their component. Only shared tokens and classes go to `global.css`.
 - A colour used in more than one place is a custom property in `global.css`. Plain white and the canvas in `stream.ts` are the exceptions.
 - Phone first, then `min-width` queries. `max-width` only for a correction that larger screens do not need. The narrowest supported width is 320 px.
-- `rem` for sizes, `gap` for spacing. No `!important`.
+- `rem` for sizes, `gap` for spacing. `px` only for thin lines, drawings and widths shared with a script. No `!important`.
 
 ## JavaScript in the browser
 
@@ -63,7 +65,7 @@ Rules for all code in this project. The ones marked **(lint)** are checked by ES
 
 - New logic comes with a test that fails without it.
 - Calculations go to Vitest, behaviour in the browser to Playwright.
-- Find elements the way a user does: by role and name.
+- Find elements the way a user does: by role and name. CSS selectors only for decoration and measurements.
 - Wait for a state, not for a number of milliseconds. The exception is checking that something does or does not move.
 
 ## Git

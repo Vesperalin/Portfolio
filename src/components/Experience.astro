@@ -26,7 +26,7 @@ const oldestFirst = jobs.toSorted((a, b) => a.from.localeCompare(b.from));
     ))}
   </div>
   {jobs.map((job) => {
-    const { style, years: worked } = bar(job);
+    const { style, firstYear, lastYear } = bar(job);
     return (
       <article class:list={[{ now: !job.to, brief: !job.text }]}>
         <div>
@@ -39,7 +39,7 @@ const oldestFirst = jobs.toSorted((a, b) => a.from.localeCompare(b.from));
             ))}
             <i class="on" style={style} />
             {years
-              .filter(({ year }) => year >= worked[0] && year <= worked[1])
+              .filter(({ year }) => year >= firstYear && year <= lastYear)
               .map((year) => (
                 <span style={year.style}>{year.year}</span>
               ))}
@@ -77,7 +77,7 @@ const oldestFirst = jobs.toSorted((a, b) => a.from.localeCompare(b.from));
 
 <style>
   section {
-    padding-block: clamp(4.5rem, 9vw, 8rem);
+    padding-block: var(--section);
     scroll-margin-top: -4.5rem;
   }
 
