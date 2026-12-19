@@ -170,9 +170,16 @@ const pictures: Record<string, typeof Openora> = {
     margin-top: 1.5rem;
   }
 
-  .navy .btn:not(:hover) {
+  .navy .btn {
     background: #fff;
     color: var(--night);
+  }
+
+  @media (hover: hover) {
+    .navy .btn:hover {
+      background: var(--key);
+      color: #fff;
+    }
   }
 
   @media (min-width: 48rem) {

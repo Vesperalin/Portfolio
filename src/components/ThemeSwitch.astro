@@ -76,8 +76,10 @@ const lang = getLang(Astro.currentLocale);
     color: var(--ink);
   }
 
-  button:hover {
-    background: var(--ice);
+  @media (hover: hover) {
+    button:hover {
+      background: var(--ice);
+    }
   }
 
   button :global(.icon) {

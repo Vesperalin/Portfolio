@@ -38,8 +38,10 @@ const names = { en: 'English', pl: 'Polski' };
     text-decoration: none;
   }
 
-  a:hover {
-    color: var(--ink);
+  @media (hover: hover) {
+    a:hover {
+      color: var(--ink);
+    }
   }
 
   a[aria-current] {

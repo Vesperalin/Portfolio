@@ -118,3 +118,40 @@ for (const { colorScheme, shown, hidden } of [
     await expect(page.locator('[data-lang="pl"]')).toHaveCSS('text-decoration-line', 'none');
   });
 }
+
+test.describe('on a touch screen', () => {
+  test.use({ hasTouch: true, viewport: { width: 375, height: 812 } });
+
+  test('a tap leaves no highlight and no hover colours behind', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Only Chromium emulates a screen without hover');
+    const session = await page.context().newCDPSession(page);
+    await session.send('Emulation.setEmulatedMedia', {
+      features: [
+        { name: 'hover', value: 'none' },
+        { name: 'prefers-reduced-motion', value: 'reduce' },
+      ],
+    });
+    await page.goto('/');
+    await page.evaluate(() => {
+      const swallow = (event: Event) => {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      };
+      addEventListener('click', swallow, { capture: true });
+    });
+    const buttons = page.locator('a.btn, footer a, #copy, #theme, [data-lang], #tech summary');
+
+    for (const button of await buttons.all()) {
+      const style = () =>
+        button.evaluate((element) => {
+          const { backgroundColor, boxShadow, color, textDecoration } = getComputedStyle(element);
+          return { backgroundColor, boxShadow, color, textDecoration };
+        });
+      const before = await style();
+      await button.tap();
+      await expect(button).toHaveCSS('-webkit-tap-highlight-color', 'rgba(0, 0, 0, 0)');
+      expect(await button.evaluate((element) => element.matches(':hover'))).toBe(true);
+      await expect.poll(style).toEqual(before);
+    }
+  });
+});

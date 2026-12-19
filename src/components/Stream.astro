@@ -108,8 +108,10 @@ const lang = getLang(Astro.currentLocale);
     background: var(--navy);
   }
 
-  button:hover {
-    background: var(--key);
+  @media (hover: hover) {
+    button:hover {
+      background: var(--key);
+    }
   }
 
   [aria-pressed='false'] :global(.icon:last-child),

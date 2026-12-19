@@ -139,9 +139,11 @@ const lang = getLang(Astro.currentLocale);
     transition: color 0.2s;
   }
 
-  nav a:hover {
-    background: var(--ice-2);
-    color: var(--ink);
+  @media (hover: hover) {
+    nav a:hover {
+      background: var(--ice-2);
+      color: var(--ink);
+    }
   }
 
   nav a[aria-current] {
