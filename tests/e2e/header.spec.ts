@@ -81,6 +81,24 @@ test('the phone menu survives a hidden address bar and closes on a wide screen',
   await expect(page.locator('#nav:popover-open')).toHaveCount(0);
 });
 
+test('an open page follows the device theme until the visitor chooses one', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+  const button = page.getByRole('switch', { name: 'Dark theme' });
+  await expect(button).not.toBeChecked();
+
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(button).toBeChecked();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+  await button.click();
+  await expect(button).not.toBeChecked();
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'light');
+  await expect(button).not.toBeChecked();
+});
+
 test('a broken saved theme falls back to the system one', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.addInitScript(() => localStorage.setItem('theme', 'broken'));

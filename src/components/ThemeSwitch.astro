@@ -29,7 +29,19 @@ const lang = getLang(Astro.currentLocale);
     } catch {}
   };
 
+  const hasChoice = () => {
+    try {
+      return ['light', 'dark'].includes(localStorage.getItem('theme') ?? '');
+    } catch {
+      return false;
+    }
+  };
+
   set(root.dataset.theme === 'dark' ? 'dark' : 'light');
+
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ({ matches }) => {
+    if (!hasChoice()) set(matches ? 'dark' : 'light');
+  });
 
   button.addEventListener('click', async () => {
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
