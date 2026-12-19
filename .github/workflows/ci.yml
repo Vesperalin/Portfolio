@@ -30,6 +30,8 @@ jobs:
         run: npm run check
       - name: Build and test
         run: npm test
+      - name: Lighthouse on a phone
+        run: npm run lighthouse
       - name: Browsers (Chromium, Firefox, Safari engine)
         run: npx playwright install --with-deps chromium firefox webkit
       - name: Browser tests and accessibility

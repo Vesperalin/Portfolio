@@ -15,7 +15,8 @@
     "format:check": "prettier --check .",
     "pretest": "astro build",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "lighthouse": "lhci autorun"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",
@@ -24,6 +25,7 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@axe-core/playwright": "4.14.1",
+    "@lhci/cli": "0.18.0",
     "@playwright/test": "1.66.1",
     "@types/node": "24.19.5",
     "eslint": "10.17.0",
