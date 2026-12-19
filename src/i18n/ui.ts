@@ -26,6 +26,7 @@ export const ui = {
   copy: { en: 'Copy address', pl: 'Kopiuj adres' },
   copied: { en: 'Copied', pl: 'Skopiowano' },
   copyFailed: { en: 'Could not copy', pl: 'Nie udało się skopiować' },
+  newTab: { en: 'Opens in a new tab', pl: 'Otwiera się w nowej karcie' },
   notFound: { en: 'Page not found', pl: 'Nie ma takiej strony' },
   goHome: { en: 'Go to the home page', pl: 'Przejdź na stronę główną' },
   rights: { en: 'All rights reserved.', pl: 'Wszelkie prawa zastrzeżone.' },

@@ -24,10 +24,10 @@ const lang = getLang(Astro.currentLocale);
         <a class="btn" href={`mailto:${links.email}`}>
           {ui.writeToMe[lang]}
         </a>
-        <a class="btn ring" href={links.github}>
+        <a class="btn ring" href={links.github} target="_blank" aria-describedby="new-tab">
           GitHub
         </a>
-        <a class="btn ring" href={links.linkedin}>
+        <a class="btn ring" href={links.linkedin} target="_blank" aria-describedby="new-tab">
           LinkedIn
         </a>
       </div>

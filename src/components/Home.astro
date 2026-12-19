@@ -24,6 +24,9 @@ const lang = getLang(Astro.currentLocale);
   <Experience />
   <About />
   <Contact />
+  <span id="new-tab" hidden>
+    {ui.newTab[lang]}
+  </span>
 </Base>
 
 <script>

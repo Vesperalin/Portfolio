@@ -42,7 +42,13 @@ const pictures: Record<string, typeof Openora> = {
           )}
           <div class="actions" data-pieces>
             {links.map(({ label, href }) => (
-              <a class="btn" href={href} aria-label={`${label[lang]}, ${name}`}>
+              <a
+                class="btn"
+                href={href}
+                aria-label={`${label[lang]}, ${name}`}
+                target="_blank"
+                aria-describedby="new-tab"
+              >
                 {label[lang]}
               </a>
             ))}

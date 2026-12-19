@@ -7,6 +7,7 @@ const languages = [
     tech: 'Tooling and AI',
     copy: 'Copy address',
     copied: 'Copied',
+    newTab: 'Opens in a new tab',
     offers: {
       'Tell me about the project': 'Project',
       'Tell me about the role': 'Working together',
@@ -17,11 +18,24 @@ const languages = [
     tech: 'Narzędzia i AI',
     copy: 'Kopiuj adres',
     copied: 'Skopiowano',
+    newTab: 'Otwiera się w nowej karcie',
     offers: { 'Opowiedz o projekcie': 'Projekt', 'Napisz o współpracy': 'Współpraca' },
   },
 ];
 
-for (const { path, tech, copy, copied, offers } of languages) {
+for (const { path, tech, copy, copied, newTab, offers } of languages) {
+  test(`${path} only links to other sites open in a new tab and say so`, async ({ page }) => {
+    await page.goto(path);
+    const outside = page.locator('a[href^="https:"]');
+    await expect(outside).toHaveCount(8);
+
+    for (const link of await outside.all()) {
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link).toHaveAccessibleDescription(newTab);
+    }
+    await expect(page.locator('a[target]:not([href^="https:"])')).toHaveCount(0);
+  });
+
   test(`${path} contact buttons open an email with a subject`, async ({ page }) => {
     await page.goto(path);
 
