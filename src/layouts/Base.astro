@@ -1,12 +1,11 @@
 ---
 import { Font } from 'astro:assets';
-import Header from '../components/Header.astro';
 import { ui, type Lang } from '../i18n/ui';
 import '../styles/global.css';
 
 interface Props {
   title: string;
-  description: string;
+  description?: string;
 }
 
 const { title, description } = Astro.props;
@@ -19,8 +18,10 @@ const lang = Astro.currentLocale as Lang;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    <meta name="description" content={description} />
+    {description && <meta name="description" content={description} />}
     <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <slot name="head" />
     <Font cssVariable="--font" preload />
     <script is:inline>
       {
@@ -37,7 +38,7 @@ const lang = Astro.currentLocale as Lang;
     <a class="skip" href="#main">
       {ui.skip[lang]}
     </a>
-    <Header />
+    <slot name="header" />
     <main id="main">
       <slot />
     </main>

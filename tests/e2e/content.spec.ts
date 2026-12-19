@@ -82,3 +82,15 @@ test('a focused link is never hidden under another project card', async ({ page 
     });
   await expect.poll(onTop).toBe(true);
 });
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`an unknown address returns 404 with a way back, ${colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.setViewportSize({ width: 320, height: 640 });
+    expect((await page.goto('/pl/missing/'))!.status()).toBe(404);
+
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.getByRole('link', { name: 'Przejdź na stronę główną' }).click();
+    await expect(page).toHaveURL(/\/pl\/$/);
+  });
+}

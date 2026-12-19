@@ -8,7 +8,7 @@ export const links = {
 
 export const intro: Text = {
   en: 'I build web apps in React and TypeScript, and I work with AI agents every day. 4.5 years of commercial experience, based in Wrocław.',
-  pl: 'Buduję aplikacje webowe w React i TypeScript, na co dzień z agentami AI. 4,5 roku komercyjnego doświadczenia, Wrocław.',
+  pl: 'Buduję aplikacje webowe w\u00a0React i\u00a0TypeScript, na co dzień z\u00a0agentami AI. 4,5 roku komercyjnego doświadczenia, Wrocław.',
 };
 
 export const about: Text[] = [
@@ -40,10 +40,15 @@ export const papers = {
   ],
 };
 
+export const university: Text = {
+  en: 'Wrocław University of Science and Technology',
+  pl: 'Politechnika Wrocławska',
+};
+
 export const facts: { title: Text; by?: Text; items: { name: Text; note: Text }[] }[] = [
   {
     title: { en: 'Education', pl: 'Wykształcenie' },
-    by: { en: 'Wrocław University of Science and Technology', pl: 'Politechnika Wrocławska' },
+    by: university,
     items: [
       {
         name: { en: 'Management Engineering, MEng', pl: 'Inżynieria Zarządzania, mgr inż.' },

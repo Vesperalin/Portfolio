@@ -1,7 +1,9 @@
+import sitemap from '@astrojs/sitemap';
 import { defineConfig, fontProviders } from 'astro/config';
 
 export default defineConfig({
   site: 'https://klaudia-blazyczek.vercel.app',
+  integrations: [sitemap({ i18n: { defaultLocale: 'en', locales: { en: 'en', pl: 'pl' } } })],
   i18n: {
     defaultLocale: 'en',
     locales: ['en', 'pl'],

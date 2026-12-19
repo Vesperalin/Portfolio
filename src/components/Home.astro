@@ -4,8 +4,10 @@ import Base from '../layouts/Base.astro';
 import About from './About.astro';
 import Contact from './Contact.astro';
 import Experience from './Experience.astro';
+import Header from './Header.astro';
 import Hero from './Hero.astro';
 import Projects from './Projects.astro';
+import Seo from './Seo.astro';
 import Tech from './Tech.astro';
 import Workflow from './Workflow.astro';
 
@@ -13,6 +15,8 @@ const lang = Astro.currentLocale as Lang;
 ---
 
 <Base title={ui.title[lang]} description={ui.description[lang]}>
+  <Seo slot="head" />
+  <Header slot="header" />
   <Hero />
   <Projects />
   <Tech />
