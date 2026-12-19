@@ -1,11 +1,11 @@
 ---
 import { sections } from '../data/sections';
 import { tech } from '../data/tech';
-import type { Lang } from '../i18n/ui';
+import { getLang } from '../i18n/ui';
 import Icon from './Icon.astro';
 import TechIcon from './TechIcon.astro';
 
-const lang = Astro.currentLocale as Lang;
+const lang = getLang(Astro.currentLocale);
 ---
 
 <section class="wrap" id="tech">
@@ -36,13 +36,15 @@ const lang = Astro.currentLocale as Lang;
 </section>
 
 <script>
+  import { find } from '../lib/dom';
+
   const wide = matchMedia('(min-width: 64rem)');
 
-  for (const panel of document.querySelectorAll<HTMLDetailsElement>('#tech details')) {
+  for (const panel of find('#tech', HTMLElement).querySelectorAll('details')) {
     panel.addEventListener('pointerenter', ({ pointerType }) => {
       if (pointerType === 'mouse' && wide.matches) panel.open = true;
     });
-    panel.querySelector('summary')!.addEventListener('click', (event) => {
+    find('summary', HTMLElement, panel).addEventListener('click', (event) => {
       if (wide.matches && panel.open) event.preventDefault();
     });
   }
@@ -67,33 +69,33 @@ const lang = Astro.currentLocale as Lang;
   }
 
   .frontend {
-    --panel: light-dark(#1e4f96, #2f6fce);
+    --panel: light-dark(var(--blue), #2f6fce);
     --panel-text: #fff;
   }
 
   .data {
-    --panel: #a9caf7;
-    --panel-text: #0c2145;
+    --panel: var(--sky);
+    --panel-text: var(--navy);
   }
 
   .ui {
-    --panel: #3d86e8;
-    --panel-text: #04122a;
+    --panel: var(--bright);
+    --panel-text: var(--night);
   }
 
   .backend {
-    --panel: light-dark(#0c2145, #f1f6fd);
-    --panel-text: light-dark(#fff, #0c2145);
+    --panel: light-dark(var(--navy), #f1f6fd);
+    --panel-text: light-dark(#fff, var(--navy));
   }
 
   .testing {
     --panel: light-dark(#d3e3f9, #3d5f97);
-    --panel-text: light-dark(#12366d, #fff);
+    --panel-text: light-dark(var(--ocean), #fff);
   }
 
   .tooling {
     --panel: light-dark(#fff, #1d3d73);
-    --panel-text: light-dark(#12366d, #fff);
+    --panel-text: light-dark(var(--ocean), #fff);
   }
 
   summary {

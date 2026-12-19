@@ -1,5 +1,10 @@
 ---
-const { name, icon } = Astro.props as { name: string; icon?: string };
+interface Props {
+  name: string;
+  icon?: string;
+}
+
+const { name, icon } = Astro.props;
 ---
 
 {icon ? (

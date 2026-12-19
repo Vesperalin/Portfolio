@@ -1,9 +1,9 @@
-const graphics = document.querySelectorAll<HTMLElement>('[data-play]');
+const graphics = document.querySelectorAll('[data-play]');
 
 const enter = new IntersectionObserver(
   (entries) => {
     for (const { target, isIntersecting } of entries) {
-      if (isIntersecting) (target as HTMLElement).dataset.state = 'play';
+      if (isIntersecting) target.setAttribute('data-state', 'play');
     }
   },
   { rootMargin: '0px 0px -30%' },
@@ -11,12 +11,12 @@ const enter = new IntersectionObserver(
 
 const leave = new IntersectionObserver((entries) => {
   for (const { target, isIntersecting } of entries) {
-    if (!isIntersecting) (target as HTMLElement).dataset.state = 'wait';
+    if (!isIntersecting) target.setAttribute('data-state', 'wait');
   }
 });
 
 for (const graphic of graphics) {
-  graphic.dataset.state = 'wait';
+  graphic.setAttribute('data-state', 'wait');
   enter.observe(graphic);
-  if (graphic.dataset.play === 'again') leave.observe(graphic);
+  if (graphic.getAttribute('data-play') === 'again') leave.observe(graphic);
 }

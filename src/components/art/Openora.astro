@@ -1,7 +1,7 @@
 ---
-import type { Lang, Text } from '../../i18n/ui';
+import { getLang, type Text } from '../../i18n/ui';
 
-const lang = Astro.currentLocale as Lang;
+const lang = getLang(Astro.currentLocale);
 const modules: { x: number; y: number; name: Text }[] = [
   { x: 14, y: 46, name: { en: 'Auth', pl: 'Logowanie' } },
   { x: 14, y: 226, name: { en: 'Email', pl: 'Maile' } },
@@ -63,7 +63,7 @@ const modules: { x: number; y: number; name: Text }[] = [
   }
 
   .core-text {
-    fill: #12366d;
+    fill: var(--ocean);
     font-size: 24px;
   }
 

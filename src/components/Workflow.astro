@@ -1,10 +1,10 @@
 ---
 import { sections } from '../data/sections';
 import { agents, kit, kitTitle, lead, me, merge } from '../data/workflow';
-import type { Lang } from '../i18n/ui';
+import { getLang } from '../i18n/ui';
 import Icon from './Icon.astro';
 
-const lang = Astro.currentLocale as Lang;
+const lang = getLang(Astro.currentLocale);
 ---
 
 <section class="slab" id="how">
@@ -65,8 +65,7 @@ const lang = Astro.currentLocale as Lang;
     padding-block: clamp(4.5rem, 9vw, 8rem);
     padding-inline: clamp(1rem, 4vw, 3.5rem);
     background: var(--deep);
-    color: #cfdef3;
-    --bright: #3d86e8;
+    color: var(--on-navy);
   }
 
   h2,
@@ -132,7 +131,7 @@ const lang = Astro.currentLocale as Lang;
     height: var(--node);
     border-radius: 1.4rem;
     background: var(--sky);
-    color: #0c2145;
+    color: var(--navy);
   }
 
   .node :global(.icon) {
@@ -165,7 +164,7 @@ const lang = Astro.currentLocale as Lang;
   .merge .node {
     border-radius: 50%;
     background: var(--bright);
-    color: #04122a;
+    color: var(--night);
   }
 
   .step b {

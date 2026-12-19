@@ -3,7 +3,7 @@ const month = (date: string) => {
   return year * 12 + number - 1;
 };
 
-export function timeline(jobs: { from: string; to?: string }[], today: Date) {
+export const timeline = (jobs: { from: string; to?: string }[], today: Date) => {
   const start = Math.min(...jobs.map((job) => month(job.from)));
   const firstYear = Math.floor(start / 12);
   const lastYear = today.getFullYear();
@@ -14,8 +14,8 @@ export function timeline(jobs: { from: string; to?: string }[], today: Date) {
 
   return {
     months: month(`${lastYear}-12`) - start + 1,
-    years: Array.from({ length: lastYear - firstYear + 1 }, (_, i) => {
-      const year = firstYear + i;
+    years: Array.from({ length: lastYear - firstYear + 1 }, (_, index) => {
+      const year = firstYear + index;
       return { year, style: place(Math.max(start, year * 12), year * 12 + 11) };
     }),
     bar: ({ from, to }: { from: string; to?: string }) => {
@@ -26,4 +26,4 @@ export function timeline(jobs: { from: string; to?: string }[], today: Date) {
       };
     },
   };
-}
+};

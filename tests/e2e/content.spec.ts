@@ -30,9 +30,9 @@ for (const { path, tech, copy, copied } of languages) {
         await expect(panel.locator('li').last()).toBeVisible();
 
         const cut = () =>
-          panel.evaluate((el) => [
-            el.scrollWidth - el.clientWidth,
-            el.scrollHeight - el.clientHeight,
+          panel.evaluate((element) => [
+            element.scrollWidth - element.clientWidth,
+            element.scrollHeight - element.clientHeight,
           ]);
         await expect.poll(cut).toEqual([0, 0]);
       }
@@ -76,9 +76,9 @@ test('a focused link is never hidden under another project card', async ({ page 
   await link.focus();
 
   const onTop = () =>
-    link.evaluate((el) => {
-      const { x, y, width, height } = el.getBoundingClientRect();
-      return el.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+    link.evaluate((element) => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return element.contains(document.elementFromPoint(x + width / 2, y + height / 2));
     });
   await expect.poll(onTop).toBe(true);
 });
@@ -87,7 +87,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
   test(`an unknown address returns 404 with a way back, ${colorScheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
     await page.setViewportSize({ width: 320, height: 640 });
-    expect((await page.goto('/pl/missing/'))!.status()).toBe(404);
+    const response = await page.goto('/pl/missing/');
+    expect(response?.status()).toBe(404);
 
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     await page.getByRole('link', { name: 'Przejdź na stronę główną' }).click();

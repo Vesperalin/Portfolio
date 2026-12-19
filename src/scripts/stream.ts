@@ -1,3 +1,5 @@
+import { find } from '../lib/dom';
+
 const WIDE_FROM = 600;
 const WIDE_LINE = 0.6;
 const TALL_LINE = 0.42;
@@ -62,26 +64,60 @@ interface Row {
   pieces: Piece[];
 }
 
-const stage = document.querySelector('.stream')!;
-const canvas = stage.querySelector('canvas')!;
-const pause = stage.querySelector('button')!;
-const context = canvas.getContext('2d')!;
+interface State {
+  width: number;
+  height: number;
+  fontSize: number;
+  rows: Row[];
+  time: number;
+  last: number;
+  frame: number;
+  visible: boolean;
+  paused: boolean;
+}
+
+interface Placement {
+  start: number;
+  padding: number;
+  gap: number;
+  random: () => number;
+}
+
+interface Look {
+  x: number;
+  y: number;
+  turn: number;
+  scale: number;
+  opacity: number;
+}
+
+const stage = find('.stream', HTMLElement);
+const canvas = find('canvas', HTMLCanvasElement, stage);
+const pause = find('button', HTMLButtonElement, stage);
+const context = canvas.getContext('2d');
+if (!context) throw new Error('Canvas is not supported');
+
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
-let width = 0;
-let height = 0;
-let fontSize = 14;
-let rows: Row[] = [];
-let time = 0;
-let last = 0;
-let frame = 0;
-let visible = true;
-let paused = false;
-let seed = 1;
+const state: State = {
+  width: 0,
+  height: 0,
+  fontSize: 14,
+  rows: [],
+  time: 0,
+  last: 0,
+  frame: 0,
+  visible: true,
+  paused: false,
+};
 
-const random = () => {
-  const value = Math.sin(seed++ * 127.1) * 43758.5453;
-  return value - Math.floor(value);
+const createRandom = () => {
+  const generator = { seed: 1 };
+  return () => {
+    const value = Math.sin(generator.seed * 127.1) * 43758.5453;
+    generator.seed += 1;
+    return value - Math.floor(value);
+  };
 };
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
@@ -92,71 +128,73 @@ const ease = (value: number) => {
 };
 
 const setFont = (size: number) => {
-  fontSize = size;
+  state.fontSize = size;
   context.font = `500 ${size}px ui-monospace, Menlo, monospace`;
   context.textAlign = 'center';
   context.textBaseline = 'middle';
 };
 
-const place = (words: string[], start: number, padding: number, gap: number) => {
-  let x = start;
-  const pieces = words.filter(Boolean).map((word): Piece => {
-    const piece = {
-      word,
-      x,
-      width: context.measureText(word).width + padding,
-      tone: tones[Math.floor(random() * tones.length)],
-      dx: random() - 0.5,
-      dy: random() - 0.5,
-      spin: random() - 0.5,
-    };
-    x += piece.width + gap;
-    return piece;
-  });
-  return { pieces, end: x };
-};
+const place = (words: string[], { start, padding, gap, random }: Placement) =>
+  words.filter(Boolean).reduce<{ pieces: Piece[]; end: number }>(
+    ({ pieces, end }, word) => {
+      const piece = {
+        word,
+        x: end,
+        width: context.measureText(word).width + padding,
+        tone: tones[Math.floor(random() * tones.length)],
+        dx: random() - 0.5,
+        dy: random() - 0.5,
+        spin: random() - 0.5,
+      };
+      return { pieces: [...pieces, piece], end: end + piece.width + gap };
+    },
+    { pieces: [], end: start },
+  );
 
-const paint = (
-  piece: Piece,
-  x: number,
-  y: number,
-  turn: number,
-  scale: number,
-  opacity: number,
-) => {
-  const tall = fontSize + 10;
+const paint = (piece: Piece, { x, y, turn, scale, opacity }: Look) => {
+  const height = state.fontSize + 10;
+  const [background, color] = piece.tone;
   context.save();
   context.translate(x, y);
   context.rotate(turn);
   context.scale(scale, scale);
   context.globalAlpha = opacity;
-  context.fillStyle = piece.tone[0];
+  context.fillStyle = background;
   context.beginPath();
-  context.roundRect(-piece.width / 2, -tall / 2, piece.width, tall, 8);
+  context.roundRect(-piece.width / 2, -height / 2, piece.width, height, 8);
   context.fill();
-  context.fillStyle = piece.tone[1];
+  context.fillStyle = color;
   context.fillText(piece.word, 0, 1);
   context.restore();
 };
 
 const layoutWide = () => {
+  const random = createRandom();
+
+  const fill = (x: number, line: number): { pieces: Piece[]; length: number } => {
+    if (x >= state.width + 420) return { pieces: [], length: x };
+    const start = x + Math.floor(random() * 3) * 24;
+    const { pieces, end } = place(lines[line % lines.length], {
+      start,
+      padding: 18,
+      gap: 6,
+      random,
+    });
+    const rest = fill(end + 70 + random() * 80, line + 1);
+    return { pieces: [...pieces, ...rest.pieces], length: rest.length };
+  };
+
   setFont(14);
-  rows = Array.from({ length: Math.ceil((height - 20) / 36) }, (_, index) => {
-    const pieces: Piece[] = [];
-    let x = 0;
-    let line = index * 5;
-    while (x < width + 420) {
-      const placed = place(lines[line++ % lines.length], x + Math.floor(random() * 3) * 24, 18, 6);
-      pieces.push(...placed.pieces);
-      x = placed.end + 70 + random() * 80;
-    }
-    return { y: 34 + index * 36, length: x, pieces };
-  });
+  state.rows = Array.from({ length: Math.ceil((state.height - 20) / 36) }, (_, index) => ({
+    y: 34 + index * 36,
+    ...fill(0, index * 5),
+  }));
 };
 
 const drawWide = () => {
+  const { width, time } = state;
   const line = width * WIDE_LINE;
-  for (const row of rows) {
+  for (const row of state.rows) {
     for (const piece of row.pieces) {
       const middle = ((piece.x + time) % row.length) - 260 + piece.width / 2;
       const loose = ease((line - 20 - middle) / (line * 0.85));
@@ -164,40 +202,45 @@ const drawWide = () => {
       const top = (Math.abs(Math.sin(turn)) * piece.width) / 2 + 16;
       const y = row.y + (piece.dy * 230 + Math.sin(time / 55 + piece.spin * 9) * 10) * loose;
       const near = Math.max(0, 1 - Math.abs(middle - line) / 55);
-      paint(
-        piece,
-        middle + piece.dx * 160 * loose,
-        y < top ? 2 * top - y : y,
+      paint(piece, {
+        x: middle + piece.dx * 160 * loose,
+        y: y < top ? 2 * top - y : y,
         turn,
-        1 + 0.14 * near,
-        1 - 0.6 * loose,
-      );
+        scale: 1 + 0.14 * near,
+        opacity: 1 - 0.6 * loose,
+      });
     }
   }
 };
 
 const layoutTall = () => {
   const start = 16;
+
   const build = (size: number) => {
-    seed = 1;
+    const random = createRandom();
     setFont(size);
-    return file.map(({ indent, words }) => place(words, start + indent * 11, 9, 3));
+    return file.map(({ indent, words }) =>
+      place(words, { start: start + indent * 11, padding: 9, gap: 3, random }),
+    );
   };
-  let size = 13;
-  let placed = build(size);
-  while (size > 8 && Math.max(...placed.map(({ end }) => end)) > width - start) {
-    size -= 0.5;
-    placed = build(size);
-  }
-  const length = file.length * (size + 13);
-  rows = placed.map(({ pieces }, index) => ({ y: index * (size + 13), length, pieces }));
+  const fits = (size: number) =>
+    Math.max(...build(size).map(({ end }) => end)) <= state.width - start;
+
+  const size = Array.from({ length: 10 }, (_, index) => 13 - index / 2).find(fits) ?? 8;
+  const rowHeight = size + 13;
+  state.rows = build(size).map(({ pieces }, index) => ({
+    y: index * rowHeight,
+    length: file.length * rowHeight,
+    pieces,
+  }));
 };
 
 const drawTall = () => {
+  const { width, height, time, rows } = state;
   const line = height * TALL_LINE;
   const { length } = rows[0];
   const copies = Math.ceil((height + 120) / length) + 1;
-  for (let copy = 0; copy < copies; copy++) {
+  for (const copy of Array(copies).keys()) {
     for (const row of rows) {
       const y = ((row.y + copy * length + time * 0.55) % (copies * length)) - 60;
       if (y > height + 20) continue;
@@ -209,61 +252,59 @@ const drawTall = () => {
         const middle = piece.x + piece.width / 2;
         const drift = piece.dx * width * 0.9 + Math.sin(time / 50 + piece.spin * 9) * 8;
         const x = middle + drift * loose;
-        paint(
-          piece,
-          x + (clamp(x, half, width - half) - x) * loose,
-          y + piece.dy * 70 * loose,
+        paint(piece, {
+          x: x + (clamp(x, half, width - half) - x) * loose,
+          y: y + piece.dy * 70 * loose,
           turn,
-          1 + 0.1 * near,
-          1 - 0.55 * loose,
-        );
+          scale: 1 + 0.1 * near,
+          opacity: 1 - 0.55 * loose,
+        });
       }
     }
   }
 };
 
 const draw = () => {
-  context.clearRect(0, 0, width, height);
-  if (width < WIDE_FROM) drawTall();
+  context.clearRect(0, 0, state.width, state.height);
+  if (state.width < WIDE_FROM) drawTall();
   else drawWide();
 };
 
 const step = (now: number) => {
-  time += clamp(now - last, 0, 50) * 0.045;
-  last = now;
+  state.time += clamp(now - state.last, 0, 50) * 0.045;
+  state.last = now;
   draw();
-  frame = requestAnimationFrame(step);
+  state.frame = requestAnimationFrame(step);
 };
 
 const update = () => {
-  cancelAnimationFrame(frame);
-  if (paused || !visible || calm.matches) return;
-  last = performance.now();
-  frame = requestAnimationFrame(step);
+  cancelAnimationFrame(state.frame);
+  if (state.paused || !state.visible || calm.matches) return;
+  state.last = performance.now();
+  state.frame = requestAnimationFrame(step);
 };
 
 new ResizeObserver(() => {
   const density = Math.min(devicePixelRatio, 2);
-  width = canvas.clientWidth;
-  height = canvas.clientHeight;
-  canvas.width = width * density;
-  canvas.height = height * density;
+  state.width = canvas.clientWidth;
+  state.height = canvas.clientHeight;
+  canvas.width = state.width * density;
+  canvas.height = state.height * density;
   context.scale(density, density);
-  seed = 1;
-  if (width < WIDE_FROM) layoutTall();
+  if (state.width < WIDE_FROM) layoutTall();
   else layoutWide();
   draw();
 }).observe(canvas);
 
 new IntersectionObserver(([entry]) => {
-  visible = entry.isIntersecting;
+  state.visible = entry.isIntersecting;
   update();
 }).observe(canvas);
 
 calm.addEventListener('change', update);
 
 pause.addEventListener('click', () => {
-  paused = !paused;
-  pause.setAttribute('aria-pressed', String(paused));
+  state.paused = !state.paused;
+  pause.setAttribute('aria-pressed', String(state.paused));
   update();
 });

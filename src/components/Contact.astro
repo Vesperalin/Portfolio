@@ -1,10 +1,10 @@
 ---
 import { links } from '../data/profile';
 import { sections } from '../data/sections';
-import { ui, type Lang } from '../i18n/ui';
+import { getLang, ui } from '../i18n/ui';
 import Icon from './Icon.astro';
 
-const lang = Astro.currentLocale as Lang;
+const lang = getLang(Astro.currentLocale);
 ---
 
 <section class="slab" id="contact">
@@ -45,21 +45,23 @@ const lang = Astro.currentLocale as Lang;
 </section>
 
 <script>
-  const button = document.querySelector<HTMLButtonElement>('#copy')!;
-  const status = document.querySelector('#copy-status')!;
-  const { email, copied, failed } = button.dataset;
-  let timer: number;
+  import { find } from '../lib/dom';
+
+  const button = find('#copy', HTMLButtonElement);
+  const status = find('#copy-status', HTMLElement);
+  const { email = '', copied = '', failed = '' } = button.dataset;
+  const state = { timer: 0 };
 
   button.hidden = false;
   button.addEventListener('click', async () => {
     try {
-      await navigator.clipboard.writeText(email!);
-      status.textContent = copied!;
+      await navigator.clipboard.writeText(email);
+      status.textContent = copied;
     } catch {
-      status.textContent = failed!;
+      status.textContent = failed;
     }
-    clearTimeout(timer);
-    timer = window.setTimeout(() => (status.textContent = ''), 4000);
+    clearTimeout(state.timer);
+    state.timer = window.setTimeout(() => (status.textContent = ''), 4000);
   });
 </script>
 
@@ -68,7 +70,7 @@ const lang = Astro.currentLocale as Lang;
     margin-bottom: 0.75rem;
     padding: clamp(2.5rem, 7vw, 6rem) clamp(1.5rem, 4.6vw, 4rem) 1.75rem;
     background: var(--hero);
-    color: #dce9fb;
+    color: var(--on-blue);
     --bright: #fff;
   }
 

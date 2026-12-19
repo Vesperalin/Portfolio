@@ -1,7 +1,7 @@
 ---
-import { ui, type Lang } from '../i18n/ui';
+import { getLang, ui } from '../i18n/ui';
 
-const lang = Astro.currentLocale as Lang;
+const lang = getLang(Astro.currentLocale);
 ---
 
 <button id="theme" type="button" role="switch" aria-checked="false" aria-label={ui.darkTheme[lang]}>
@@ -15,8 +15,10 @@ const lang = Astro.currentLocale as Lang;
 </button>
 
 <script>
+  import { find } from '../lib/dom';
+
   const root = document.documentElement;
-  const button = document.querySelector<HTMLButtonElement>('#theme')!;
+  const button = find('#theme', HTMLButtonElement);
 
   const set = (theme: string) => {
     root.dataset.theme = theme;
@@ -31,7 +33,7 @@ const lang = Astro.currentLocale as Lang;
     } catch {}
   };
 
-  set(root.dataset.theme!);
+  set(root.dataset.theme ?? 'light');
 
   button.addEventListener('click', async () => {
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;

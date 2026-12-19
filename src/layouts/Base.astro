@@ -1,6 +1,6 @@
 ---
 import { Font } from 'astro:assets';
-import { ui, type Lang } from '../i18n/ui';
+import { getLang, ui } from '../i18n/ui';
 import '../styles/global.css';
 
 interface Props {
@@ -9,7 +9,7 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
-const lang = Astro.currentLocale as Lang;
+const lang = getLang(Astro.currentLocale);
 ---
 
 <!doctype html>
@@ -25,12 +25,15 @@ const lang = Astro.currentLocale as Lang;
     <Font cssVariable="--font" preload />
     <script is:inline>
       {
-        let saved;
-        try {
-          saved = localStorage.getItem('theme');
-        } catch {}
-        document.documentElement.dataset.theme =
-          saved ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        const readSaved = () => {
+          try {
+            return localStorage.getItem('theme');
+          } catch {
+            return null;
+          }
+        };
+        const system = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = readSaved() ?? system;
       }
     </script>
   </head>

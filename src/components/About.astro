@@ -1,9 +1,9 @@
 ---
 import { about, facts, papers } from '../data/profile';
 import { sections } from '../data/sections';
-import type { Lang } from '../i18n/ui';
+import { getLang } from '../i18n/ui';
 
-const lang = Astro.currentLocale as Lang;
+const lang = getLang(Astro.currentLocale);
 ---
 
 <section class="wrap" id="about">

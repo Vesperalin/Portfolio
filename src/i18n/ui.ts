@@ -1,4 +1,6 @@
-export type Lang = 'en' | 'pl';
+type Lang = 'en' | 'pl';
+
+export const getLang = (locale: string | undefined): Lang => (locale === 'pl' ? 'pl' : 'en');
 
 export type Text = Record<Lang, string>;
 

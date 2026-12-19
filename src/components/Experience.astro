@@ -1,10 +1,10 @@
 ---
 import { earlier, jobs } from '../data/jobs';
 import { sections } from '../data/sections';
-import type { Lang } from '../i18n/ui';
+import { getLang } from '../i18n/ui';
 import { timeline } from '../lib/timeline';
 
-const lang = Astro.currentLocale as Lang;
+const lang = getLang(Astro.currentLocale);
 const { months, years, bar } = timeline(jobs, new Date());
 const oldestFirst = jobs.toSorted((a, b) => a.from.localeCompare(b.from));
 ---

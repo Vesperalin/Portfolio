@@ -1,6 +1,6 @@
 import type { Text } from '../i18n/ui';
 
-export interface Job {
+interface Job {
   name: string;
   role: Text;
   from: string;

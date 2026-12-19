@@ -1,10 +1,10 @@
 ---
 import { sections } from '../data/sections';
-import { ui, type Lang } from '../i18n/ui';
+import { getLang, ui } from '../i18n/ui';
 import LangSwitch from './LangSwitch.astro';
 import ThemeSwitch from './ThemeSwitch.astro';
 
-const lang = Astro.currentLocale as Lang;
+const lang = getLang(Astro.currentLocale);
 ---
 
 <header>
@@ -27,18 +27,20 @@ const lang = Astro.currentLocale as Lang;
 </header>
 
 <script>
-  const nav = document.querySelector<HTMLElement>('#nav')!;
-  const otherLang = document.querySelector<HTMLAnchorElement>('[data-lang]:not([aria-current])')!;
+  import { find } from '../lib/dom';
 
-  nav.addEventListener('click', (event) => {
-    if ((event.target as Element).closest('a')) nav.hidePopover();
+  const nav = find('#nav', HTMLElement);
+  const otherLang = find('[data-lang]:not([aria-current])', HTMLAnchorElement);
+
+  nav.addEventListener('click', ({ target }) => {
+    if (target instanceof Element && target.closest('a')) nav.hidePopover();
   });
   addEventListener('resize', () => nav.hidePopover());
 
   const spy = new IntersectionObserver(
     (entries) => {
       for (const { target, isIntersecting } of entries) {
-        const link = nav.querySelector(`[href="#${target.id}"]`)!;
+        const link = find(`[href="#${target.id}"]`, HTMLAnchorElement, nav);
         if (isIntersecting) {
           link.setAttribute('aria-current', 'true');
           otherLang.hash = target.id;
@@ -50,7 +52,7 @@ const lang = Astro.currentLocale as Lang;
     },
     { rootMargin: '-45% 0px -54%' },
   );
-  for (const link of nav.querySelectorAll('a')) spy.observe(document.querySelector(link.hash)!);
+  for (const link of nav.querySelectorAll('a')) spy.observe(find(link.hash, HTMLElement));
 </script>
 
 <style>

@@ -1,12 +1,12 @@
 ---
 import { projects } from '../data/projects';
 import { sections } from '../data/sections';
-import type { Lang } from '../i18n/ui';
+import { getLang } from '../i18n/ui';
 import Nestumi from './art/Nestumi.astro';
 import Openora from './art/Openora.astro';
 import Pathly from './art/Pathly.astro';
 
-const lang = Astro.currentLocale as Lang;
+const lang = getLang(Astro.currentLocale);
 const pictures: Record<string, typeof Openora> = {
   openora: Openora,
   pathly: Pathly,
@@ -72,13 +72,13 @@ const pictures: Record<string, typeof Openora> = {
   .hero,
   .deep {
     background: var(--hero);
-    color: #dce9fb;
+    color: var(--on-blue);
     --bright: #fff;
   }
 
   .deep {
-    background: #0c2145;
-    color: #cfdef3;
+    background: var(--navy);
+    color: var(--on-navy);
   }
 
   .light {
@@ -173,7 +173,7 @@ const pictures: Record<string, typeof Openora> = {
 
   .btn {
     background: #fff;
-    color: #12366d;
+    color: var(--ocean);
   }
 
   .btn:hover {

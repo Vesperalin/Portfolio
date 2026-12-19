@@ -27,10 +27,13 @@ for (const { path, menu, theme, projects } of languages) {
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
 
-      const overflow = await page.evaluate(() => {
-        const bar = document.querySelector('.bar')!;
-        return [document.documentElement, bar].map((el) => el.scrollWidth - el.clientWidth);
-      });
+      const overflow = await page
+        .locator('header .bar')
+        .evaluate((bar) =>
+          [document.documentElement, bar].map(
+            (element) => element.scrollWidth - element.clientWidth,
+          ),
+        );
       expect(overflow).toEqual([0, 0]);
       await expect(page.getByRole('navigation', { name: menu })).toBeVisible({
         visible: width >= 928,

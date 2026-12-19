@@ -1,6 +1,6 @@
 import type { Text } from '../i18n/ui';
 
-export interface Project {
+interface Project {
   id: string;
   name: string;
   tone: 'hero' | 'deep' | 'light';

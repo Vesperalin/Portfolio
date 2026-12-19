@@ -16,7 +16,8 @@ test.each([
   expect(html).toContain(`<link rel="alternate" hreflang="x-default" href="${site}/">`);
   expect(html).toContain(`<meta property="og:image" content="${site}/og-${lang}.png">`);
 
-  const data = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)![1]);
+  const [, json = ''] = html.match(/<script type="application\/ld\+json">(.*?)<\/script>/) ?? [];
+  const data = JSON.parse(json);
   expect(data).toMatchObject({
     '@type': 'ProfilePage',
     url,

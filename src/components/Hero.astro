@@ -1,10 +1,10 @@
 ---
 import { links, intro } from '../data/profile';
 import { sections } from '../data/sections';
-import type { Lang } from '../i18n/ui';
+import { getLang } from '../i18n/ui';
 import Stream from './Stream.astro';
 
-const lang = Astro.currentLocale as Lang;
+const lang = getLang(Astro.currentLocale);
 ---
 
 <div class="scene">
@@ -43,7 +43,7 @@ const lang = Astro.currentLocale as Lang;
     border-radius: 2rem;
     overflow: hidden;
     background: var(--hero);
-    color: #dce9fb;
+    color: var(--on-blue);
     --bright: #fff;
   }
 

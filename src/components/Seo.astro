@@ -1,9 +1,9 @@
 ---
 import { getAbsoluteLocaleUrl } from 'astro:i18n';
 import { links, university } from '../data/profile';
-import { ui, type Lang } from '../i18n/ui';
+import { getLang, ui } from '../i18n/ui';
 
-const lang = Astro.currentLocale as Lang;
+const lang = getLang(Astro.currentLocale);
 const name = 'Klaudia Błażyczek';
 const role = 'Software Engineer';
 const url = getAbsoluteLocaleUrl(lang);
