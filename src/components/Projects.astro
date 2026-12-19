@@ -19,11 +19,7 @@ const pictures: Record<string, typeof Openora> = {
   {projects.map(({ id, name, tone, status, text, tech, stages, links }, index) => {
     const Picture = pictures[id];
     return (
-      <article
-        class:list={['card', tone]}
-        style={`--index: ${index}`}
-        data-enter={index % 2 ? 'right' : 'left'}
-      >
+      <article class:list={['card', tone]} data-enter={index % 2 ? 'right' : 'left'}>
         <div>
           <div class="title">
             <h3>{name}</h3>
@@ -192,17 +188,6 @@ const pictures: Record<string, typeof Openora> = {
 
     .tint > :first-child {
       order: 1;
-    }
-  }
-
-  @media (min-width: 64rem) and (min-height: 45rem) {
-    .card {
-      position: sticky;
-      top: calc(5.5rem + var(--index) * 1rem);
-    }
-
-    .card:has(:focus-visible) {
-      z-index: 1;
     }
   }
 </style>

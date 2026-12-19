@@ -109,19 +109,19 @@ for (const { path, tech, copy, copied, offers } of languages) {
   });
 }
 
-test('a focused link is never hidden under another project card', async ({ page }) => {
+test('project cards never cover each other while scrolling', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await page.locator('#tech h2').scrollIntoViewIfNeeded();
-  const link = page.getByRole('link', { name: 'Repository, Pathly' });
-  await link.focus();
+  const cards = page.locator('.card');
+  await cards.last().evaluate((card) => card.scrollIntoView({ block: 'start' }));
 
-  const onTop = () =>
-    link.evaluate((element) => {
-      const { x, y, width, height } = element.getBoundingClientRect();
-      return element.contains(document.elementFromPoint(x + width / 2, y + height / 2));
-    });
-  await expect.poll(onTop).toBe(true);
+  const gaps = await cards.evaluateAll((elements) => {
+    const boxes = elements.map((element) => element.getBoundingClientRect());
+    return boxes.slice(1).map((box, index) => box.top - (boxes[index]?.bottom ?? Infinity));
+  });
+  expect(gaps).toHaveLength(2);
+  expect(Math.min(...gaps)).toBeGreaterThan(0);
 });
 
 for (const colorScheme of ['light', 'dark'] as const) {
