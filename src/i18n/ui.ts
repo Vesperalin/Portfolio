@@ -1,6 +1,5 @@
 export type Lang = 'en' | 'pl';
 
-/** A missing translation is a type error. */
 export type Text = Record<Lang, string>;
 
 export const ui = {

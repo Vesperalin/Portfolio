@@ -33,10 +33,8 @@ const lang = Astro.currentLocale as Lang;
   nav.addEventListener('click', (event) => {
     if ((event.target as Element).closest('a')) nav.hidePopover();
   });
-  // An open menu would cover the page after the phone is turned.
   addEventListener('resize', () => nav.hidePopover());
 
-  // Marks the section in the middle of the screen, and keeps it when the language changes.
   const spy = new IntersectionObserver(
     (entries) => {
       for (const { target, isIntersecting } of entries) {
@@ -63,7 +61,6 @@ const lang = Astro.currentLocale as Lang;
     margin-top: 0.75rem;
   }
 
-  /* Hides the page that scrolls behind the rounded corners. */
   header::before {
     content: '';
     position: absolute;
@@ -152,7 +149,6 @@ const lang = Astro.currentLocale as Lang;
     color: var(--ink);
   }
 
-  /* Wide enough for the Polish labels, the longer ones. */
   @media (min-width: 58rem) {
     .burger {
       display: none;

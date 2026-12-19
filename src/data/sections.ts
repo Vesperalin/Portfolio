@@ -1,6 +1,5 @@
 import type { Text } from '../i18n/ui';
 
-/** Page sections in order. `nav` is the short label in the menu, `title` the heading. */
 export const sections: { id: string; nav: Text; title: Text }[] = [
   {
     id: 'projects',

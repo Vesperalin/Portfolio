@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 
-// Checks the built HTML, so the build has to run first (npm test does that).
 test.each([
   { lang: 'en', file: 'dist/index.html', other: 'href="/pl/"' },
   { lang: 'pl', file: 'dist/pl/index.html', other: 'href="/"' },

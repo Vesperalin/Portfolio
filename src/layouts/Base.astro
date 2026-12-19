@@ -20,18 +20,14 @@ const lang = Astro.currentLocale as Lang;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {/* Until the copy is approved: remove before the real site goes to main. */}
     <meta name="robots" content="noindex" />
     <Font cssVariable="--font" preload />
-    {/* Runs before the first paint, so the theme never flashes. */}
     <script is:inline>
       {
         let saved;
         try {
           saved = localStorage.getItem('theme');
-        } catch {
-          // Storage can be blocked. The system theme is fine then.
-        }
+        } catch {}
         document.documentElement.dataset.theme =
           saved ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
       }

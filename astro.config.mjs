@@ -6,7 +6,6 @@ export default defineConfig({
     defaultLocale: 'en',
     locales: ['en', 'pl'],
   },
-  // Downloaded at build time and served from our own domain.
   fonts: [
     {
       name: 'Google Sans Flex',

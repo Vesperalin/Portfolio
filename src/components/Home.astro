@@ -11,7 +11,6 @@ const lang = Astro.currentLocale as Lang;
     <h1>Klaudia Błażyczek</h1>
     <p>Software Engineer</p>
   </div>
-  {/* Headings only. Each section becomes its own component. */}
   {sections.map(({ id, title }) => (
     <section class="wrap" id={id} aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`}>{title[lang]}</h2>

@@ -28,14 +28,11 @@ const lang = Astro.currentLocale as Lang;
     set(theme);
     try {
       localStorage.setItem('theme', theme);
-    } catch {
-      // Storage can be blocked. The choice then lasts until the next page.
-    }
+    } catch {}
   };
 
   set(root.dataset.theme!);
 
-  // The new theme opens as a circle from the switch, where the browser can do it.
   button.addEventListener('click', async () => {
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (calm || !document.startViewTransition) return toggle();
@@ -46,7 +43,6 @@ const lang = Astro.currentLocale as Lang;
     const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
 
     const transition = document.startViewTransition(toggle);
-    // A quick second click skips the first animation. The theme is still set.
     const ready = await transition.ready.then(
       () => true,
       () => false,
@@ -73,7 +69,6 @@ const lang = Astro.currentLocale as Lang;
     color: var(--muted);
   }
 
-  /* Without JavaScript the switch does nothing, and the page follows the system. */
   :root:not([data-theme]) button {
     display: none;
   }

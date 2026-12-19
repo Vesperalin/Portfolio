@@ -16,7 +16,7 @@ npm run format:check
 npm run lint
 npm run check
 npm test
-npx playwright install chromium # once
+npx playwright install chromium
 npm run test:e2e
 ```
 
