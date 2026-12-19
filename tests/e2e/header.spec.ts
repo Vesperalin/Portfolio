@@ -9,7 +9,7 @@ const languages = [
 for (const { path, menu, theme, projects } of languages) {
   for (const colorScheme of ['light', 'dark'] as const) {
     test(`${path} has no axe errors, ${colorScheme}, menu closed and open`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme });
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
       await page.setViewportSize({ width: 375, height: 800 });
       await page.goto(path);
       const check = async () => (await new AxeBuilder({ page }).analyze()).violations;
@@ -108,6 +108,26 @@ test('a broken saved theme falls back to the system one', async ({ page }) => {
   await expect(page.getByRole('switch', { name: 'Dark theme' })).toBeChecked();
 });
 
+test('the marker sits under the section that is on screen', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await page.goto('/pl/');
+  const marker = page.locator('header .marker');
+  await expect.poll(async () => (await marker.boundingBox())?.width).toBe(0);
+
+  const nav = page.getByRole('navigation', { name: 'Główna' });
+  for (const name of ['Doświadczenie', 'Kontakt']) {
+    const link = nav.getByRole('link', { name });
+    await link.click();
+    await expect(link).toHaveAttribute('aria-current', 'true');
+    const distance = async () => {
+      const [line, text] = await Promise.all([marker.boundingBox(), link.boundingBox()]);
+      if (!line?.width || !text) return Infinity;
+      return Math.abs(line.x + line.width / 2 - text.x - text.width / 2);
+    };
+    await expect.poll(distance).toBeLessThan(1);
+  }
+});
+
 test('changing the language keeps the section', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 800 });
   await page.goto('/#experience');
@@ -129,6 +149,6 @@ test('without JavaScript the menu works and the theme switch is gone', async ({ 
   await expect(page.locator('#theme')).toBeHidden();
   await page.getByRole('button', { name: 'Menu' }).click();
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(10, 24, 48)');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(11, 17, 28)');
   await context.close();
 });

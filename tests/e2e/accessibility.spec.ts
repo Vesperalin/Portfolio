@@ -100,7 +100,10 @@ test('Escape closes the phone menu and returns focus to its button', async ({ pa
   await expect(button).toBeFocused();
 });
 
-for (const colorScheme of ['light', 'dark'] as const) {
+for (const { colorScheme, shown, hidden } of [
+  { colorScheme: 'light', shown: 'first', hidden: 'last' },
+  { colorScheme: 'dark', shown: 'last', hidden: 'first' },
+] as const) {
   test(`high contrast mode shows the chosen theme and language, ${colorScheme}`, async ({
     page,
     browserName,
@@ -109,25 +112,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ forcedColors: 'active', colorScheme });
     await page.goto('/');
 
-    const chosen = await page.evaluate((scheme) => {
-      const style = (selector: string, pseudo?: string) => {
-        const element = document.querySelector(selector);
-        if (!element) throw new Error(`Missing element: ${selector}`);
-        return getComputedStyle(element, pseudo);
-      };
-      const icon = scheme === 'light' ? 'first' : 'last';
-      return {
-        page: style('body').backgroundColor,
-        thumb: style('#theme', '::before').backgroundColor,
-        icon: style(`#theme .icon:${icon}-child`).color,
-        language: style('[data-lang][aria-current]').backgroundColor,
-        languageText: style('[data-lang][aria-current]').color,
-      };
-    }, colorScheme);
-
-    expect(chosen.thumb).not.toBe(chosen.page);
-    expect(chosen.icon).not.toBe(chosen.thumb);
-    expect(chosen.language).not.toBe(chosen.page);
-    expect(chosen.languageText).not.toBe(chosen.language);
+    await expect(page.locator(`#theme .icon:${shown}-child`)).toBeVisible();
+    await expect(page.locator(`#theme .icon:${hidden}-child`)).toBeHidden();
+    await expect(page.locator('[data-lang="en"]')).toHaveCSS('text-decoration-line', 'underline');
+    await expect(page.locator('[data-lang="pl"]')).toHaveCSS('text-decoration-line', 'none');
   });
 }

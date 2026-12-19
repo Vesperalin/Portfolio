@@ -2,14 +2,40 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 const languages = [
-  { path: '/', tech: 'Tooling and AI', copy: 'Copy address', copied: 'Copied' },
-  { path: '/pl/', tech: 'Narzędzia i AI', copy: 'Kopiuj adres', copied: 'Skopiowano' },
+  {
+    path: '/',
+    tech: 'Tooling and AI',
+    copy: 'Copy address',
+    copied: 'Copied',
+    offers: {
+      'Tell me about the project': 'Project',
+      'Tell me about the role': 'Working together',
+    },
+  },
+  {
+    path: '/pl/',
+    tech: 'Narzędzia i AI',
+    copy: 'Kopiuj adres',
+    copied: 'Skopiowano',
+    offers: { 'Opowiedz o projekcie': 'Projekt', 'Napisz o współpracy': 'Współpraca' },
+  },
 ];
 
-for (const { path, tech, copy, copied } of languages) {
+for (const { path, tech, copy, copied, offers } of languages) {
+  test(`${path} contact buttons open an email with a subject`, async ({ page }) => {
+    await page.goto(path);
+
+    for (const [name, subject] of Object.entries(offers)) {
+      const link = page.getByRole('link', { name });
+      const address = new URL((await link.getAttribute('href')) ?? '');
+      expect(address.pathname).toBe('blazyczek.klaudia@gmail.com');
+      expect(address.searchParams.get('subject')).toBe(subject);
+    }
+  });
+
   for (const colorScheme of ['light', 'dark'] as const) {
     test(`${path} wide page has no axe errors, ${colorScheme}`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme });
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto(path);
 
@@ -72,6 +98,9 @@ for (const { path, tech, copy, copied } of languages) {
     await expect(page.locator('h1')).toHaveText(/Klaudia\s+Błażyczek\s+Software Engineer/);
     await expect(page.locator('h2')).toHaveCount(6);
     for (const heading of await page.locator('h2').all()) await expect(heading).toBeVisible();
+    for (const block of await page.locator('[data-enter]').all()) {
+      await expect(block).toHaveCSS('opacity', '1');
+    }
     await page.locator('summary', { hasText: tech }).click();
     await expect(page.getByText('Turborepo')).toBeVisible();
     await expect(page.getByRole('button', { name: copy })).toBeHidden();
