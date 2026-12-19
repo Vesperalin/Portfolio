@@ -1,0 +1,82 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+const languages = [
+  { path: '/', tech: 'Tooling and AI', copy: 'Copy address', copied: 'Copied' },
+  { path: '/pl/', tech: 'Narzędzia i AI', copy: 'Kopiuj adres', copied: 'Skopiowano' },
+];
+
+for (const { path, tech, copy, copied } of languages) {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`${path} wide page has no axe errors, ${colorScheme}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme });
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(path);
+
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    });
+  }
+
+  for (const width of [320, 375, 1024, 1440]) {
+    test(`${path} tech panels open one at a time and fit at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(path);
+      await expect(page.locator('#tech details[open]')).toHaveCount(1);
+
+      const panels = page.locator('#tech details');
+      for (const panel of await panels.all()) {
+        if ((await panel.getAttribute('open')) === null) await panel.locator('summary').click();
+        await expect(page.locator('#tech details[open]')).toHaveCount(1);
+        await expect(panel.locator('li').last()).toBeVisible();
+
+        const cut = await panel.evaluate((el) => [
+          el.scrollWidth - el.clientWidth,
+          el.scrollHeight - el.clientHeight,
+        ]);
+        expect(cut).toEqual([0, 0]);
+      }
+    });
+  }
+
+  test(`${path} copies the address`, async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: async (text: string) => (document.title = text) },
+      });
+    });
+    await page.goto(path);
+    await page.getByRole('button', { name: copy }).click();
+
+    await expect(page.getByRole('status')).toHaveText(copied);
+    await expect(page).toHaveTitle('blazyczek.klaudia@gmail.com');
+  });
+
+  test(`${path} is complete without JavaScript`, async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto(path);
+
+    await expect(page.locator('h1')).toHaveText(/Klaudia\s+Błażyczek\s+Software Engineer/);
+    await expect(page.locator('h2')).toHaveCount(6);
+    for (const heading of await page.locator('h2').all()) await expect(heading).toBeVisible();
+    await page.locator('summary', { hasText: tech }).click();
+    await expect(page.getByText('Turborepo')).toBeVisible();
+    await expect(page.getByRole('button', { name: copy })).toBeHidden();
+    await context.close();
+  });
+}
+
+test('a focused link is never hidden under another project card', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await page.locator('#tech h2').scrollIntoViewIfNeeded();
+  const link = page.getByRole('link', { name: 'Repository, Pathly' });
+  await link.focus();
+
+  const onTop = () =>
+    link.evaluate((el) => {
+      const { x, y, width, height } = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+    });
+  await expect.poll(onTop).toBe(true);
+});

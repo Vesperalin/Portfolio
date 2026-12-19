@@ -1,0 +1,73 @@
+---
+import type { Lang, Text } from '../../i18n/ui';
+
+const lang = Astro.currentLocale as Lang;
+const modules: { x: number; y: number; name: Text }[] = [
+  { x: 14, y: 46, name: { en: 'Auth', pl: 'Logowanie' } },
+  { x: 14, y: 226, name: { en: 'Email', pl: 'Maile' } },
+  { x: 326, y: 46, name: { en: 'Tiers', pl: 'Poziomy' } },
+  { x: 326, y: 196, name: { en: 'Chat', pl: 'Czat' } },
+];
+---
+
+<svg viewBox="0 0 480 330" aria-hidden="true">
+  <path
+    class="line"
+    d="M150 75C205 75 190 130 215 140M150 255C205 255 190 200 215 190M330 75C290 75 290 120 275 135M330 225C290 225 290 200 275 190"
+  ></path>
+  <rect class="core" x="165" y="115" width="150" height="100" rx="32"></rect>
+  <text class="core-text" x="240" y="166">
+    Openora
+  </text>
+  {modules.map(({ x, y, name }) => (
+    <>
+      <rect class="module" x={x} y={y} width="140" height="58" rx="29" />
+      <text x={x + 70} y={y + 30}>
+        {name[lang]}
+      </text>
+    </>
+  ))}
+  <rect class="line adapter" x="338" y="270" width="116" height="46" rx="23"></rect>
+  <text x="396" y="294">
+    adapter
+  </text>
+</svg>
+
+<style>
+  svg {
+    width: 100%;
+    height: auto;
+  }
+
+  text {
+    fill: #fff;
+    font: 600 17px var(--font);
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+
+  .line {
+    fill: none;
+    stroke: var(--sky);
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+
+  .adapter {
+    stroke-width: 2.5;
+    stroke-dasharray: 5 7;
+  }
+
+  .core {
+    fill: #fff;
+  }
+
+  .core-text {
+    fill: #12366d;
+    font-size: 24px;
+  }
+
+  .module {
+    fill: rgb(255 255 255 / 0.18);
+  }
+</style>

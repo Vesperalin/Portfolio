@@ -1,0 +1,246 @@
+---
+import { earlier, jobs } from '../data/jobs';
+import { sections } from '../data/sections';
+import type { Lang } from '../i18n/ui';
+import { timeline } from '../lib/timeline';
+
+const lang = Astro.currentLocale as Lang;
+const { months, years, bar } = timeline(jobs, new Date());
+const oldestFirst = jobs.toSorted((a, b) => a.from.localeCompare(b.from));
+---
+
+<section class="wrap" id="experience" style={`--months: ${months}`}>
+  <h2>{sections.experience.title[lang]}</h2>
+  <div class="chart" aria-hidden="true">
+    <div class="track years">
+      {years.map(({ year, style }) => (
+        <span style={style}>{year}</span>
+      ))}
+    </div>
+    {oldestFirst.map((job) => (
+      <div class="track">
+        <span class:list={['bar', { now: !job.to }]} style={bar(job).style}>
+          {job.name}
+        </span>
+      </div>
+    ))}
+  </div>
+  {jobs.map((job) => {
+    const { style, years: worked } = bar(job);
+    return (
+      <article class:list={[{ now: !job.to, brief: !job.text }]}>
+        <div>
+          <h3>{job.name}</h3>
+          <p>{job.role[lang]}</p>
+          <p class="when">{job.when[lang]}</p>
+          <div class="track strip" aria-hidden="true">
+            {years.map((year) => (
+              <i style={year.style} />
+            ))}
+            <i class="on" style={style} />
+            {years
+              .filter(({ year }) => year >= worked[0] && year <= worked[1])
+              .map((year) => (
+                <span style={year.style}>{year.year}</span>
+              ))}
+          </div>
+        </div>
+        {job.text && (
+          <div>
+            <p>{job.text[lang]}</p>
+            {job.clients && (
+              <ul>
+                {job.clients.map(({ name, text }) => (
+                  <li>
+                    <b>{name[lang]}</b> {text[lang]}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p class="tech">{job.tech}</p>
+          </div>
+        )}
+      </article>
+    );
+  })}
+  <article class="earlier">
+    <h3>{earlier.title[lang]}</h3>
+    <ul>
+      {earlier.items.map(({ name, text }) => (
+        <li>
+          <b>{name}</b> {text[lang]}
+        </li>
+      ))}
+    </ul>
+  </article>
+</section>
+
+<style>
+  section {
+    padding-block: clamp(4.5rem, 9vw, 8rem);
+    scroll-margin-top: -4.5rem;
+  }
+
+  .track {
+    display: grid;
+    grid-template-columns: repeat(var(--months), minmax(0, 1fr));
+  }
+
+  .track > * {
+    grid-column: var(--from) / span var(--len);
+  }
+
+  .chart {
+    display: none;
+  }
+
+  article {
+    display: grid;
+    gap: 0.9rem 3rem;
+    margin-top: 0.75rem;
+    padding: 1.35rem 1.25rem 1.5rem;
+    border-radius: 1.75rem;
+    background: var(--ice);
+  }
+
+  h3 {
+    width: max-content;
+    margin-bottom: 0.6rem;
+    padding: 0.4rem 1.1rem;
+    border-radius: 99px;
+    background: var(--bar);
+    font-size: 1.2rem;
+    letter-spacing: -0.02em;
+  }
+
+  .now h3 {
+    background: var(--accent);
+    color: var(--page);
+  }
+
+  .earlier h3 {
+    margin: 0;
+    padding: 0;
+    background: none;
+  }
+
+  .when,
+  .tech {
+    color: var(--muted);
+  }
+
+  .tech {
+    max-width: 66ch;
+    margin-top: 0.9rem;
+    font-weight: 500;
+  }
+
+  p + ul {
+    margin-top: 0.8rem;
+  }
+
+  li {
+    max-width: 66ch;
+  }
+
+  li + li {
+    margin-top: 0.6rem;
+  }
+
+  b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .strip {
+    row-gap: 0.3rem;
+    margin-top: 0.9rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+
+  .strip i {
+    grid-row: 1;
+    height: 0.6rem;
+    margin-right: 3px;
+    border-radius: 9px;
+    background: var(--page);
+  }
+
+  .strip .on {
+    z-index: 1;
+    background: var(--mark);
+  }
+
+  .now .strip .on {
+    background: var(--accent);
+  }
+
+  .strip span {
+    grid-row: 2;
+  }
+
+  @media (min-width: 64rem) {
+    .chart {
+      display: grid;
+      gap: 0.55rem;
+      padding: clamp(1.25rem, 3vw, 2.25rem);
+      border-radius: 2rem;
+      background: var(--ice);
+    }
+
+    .years {
+      margin-bottom: 0.35rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .bar {
+      display: flex;
+      align-items: center;
+      height: 2.9rem;
+      padding-inline: 1rem;
+      border-radius: 99px;
+      background: var(--bar);
+      color: var(--ink);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .bar.now {
+      background: var(--accent);
+      color: var(--page);
+    }
+
+    article {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
+      margin: 0;
+      padding: 2.5rem 0 0;
+      background: none;
+    }
+
+    h3,
+    .now h3 {
+      margin: 0;
+      padding: 0;
+      background: none;
+      color: var(--ink);
+      font-size: 1.6rem;
+    }
+
+    .strip {
+      display: none;
+    }
+
+    .brief {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+</style>

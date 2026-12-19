@@ -4,13 +4,21 @@ export type Text = Record<Lang, string>;
 
 export const ui = {
   title: {
-    en: 'Klaudia Błażyczek, Software Engineer',
-    pl: 'Klaudia Błażyczek, Software Engineer',
+    en: 'Klaudia Błażyczek, Software Engineer | React, TypeScript',
+    pl: 'Klaudia Błażyczek, Software Engineer | React, TypeScript, Wrocław',
   },
-  description: { en: 'The new site is on its way.', pl: 'Nowa strona jest w drodze.' },
+  description: {
+    en: 'Klaudia Błażyczek, Software Engineer based in Wrocław. I build web apps in React and TypeScript, and I work with AI agents every day.',
+    pl: 'Klaudia Błażyczek, Software Engineer z Wrocławia. Buduję aplikacje webowe w React i TypeScript, na co dzień z agentami AI.',
+  },
   skip: { en: 'Skip to content', pl: 'Przejdź do treści' },
   menu: { en: 'Menu', pl: 'Menu' },
   nav: { en: 'Main', pl: 'Główna' },
   language: { en: 'Language', pl: 'Język' },
   darkTheme: { en: 'Dark theme', pl: 'Ciemny motyw' },
+  writeEmail: { en: 'Write an email', pl: 'Napisz maila' },
+  copy: { en: 'Copy address', pl: 'Kopiuj adres' },
+  copied: { en: 'Copied', pl: 'Skopiowano' },
+  copyFailed: { en: 'Could not copy', pl: 'Nie udało się skopiować' },
+  rights: { en: 'All rights reserved.', pl: 'Wszelkie prawa zastrzeżone.' },
 } satisfies Record<string, Text>;

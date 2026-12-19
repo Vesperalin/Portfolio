@@ -9,6 +9,12 @@
   --muted: light-dark(#52617a, #9db0cc);
   --accent: light-dark(#1e4f96, #8fbcf8);
   --bright: #3d86e8;
+  --sky: #a9caf7;
+  --hero: light-dark(#1e4f96, #1b4c92);
+  --deep: light-dark(#0c2145, #12274c);
+  --deep-2: light-dark(#173566, #1d3d73);
+  --bar: light-dark(#b3cef5, #2d5591);
+  --mark: light-dark(#5b8fd9, #6f9fe0);
 }
 
 [data-theme='light'] {
@@ -54,18 +60,12 @@ h3 {
   text-wrap: balance;
 }
 
-h1 {
-  font-size: clamp(2.5rem, 8vw, 5.5rem);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.045em;
-}
-
 h2 {
   font-size: clamp(2.1rem, 5vw, 3.75rem);
   font-weight: 700;
   line-height: 1.02;
   letter-spacing: -0.04em;
+  margin-bottom: clamp(2rem, 4vw, 3.25rem);
 }
 
 h3 {
@@ -102,6 +102,61 @@ button {
 .wrap {
   width: min(100% - 2.5rem, 76rem);
   margin-inline: auto;
+}
+
+.slab {
+  width: min(100% - 1.5rem, 90rem);
+  margin-inline: auto;
+  border-radius: clamp(1.75rem, 3.5vw, 3rem);
+}
+
+.icon {
+  flex: none;
+  width: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 1.4rem;
+  border-radius: 99px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.btn.solid {
+  background: #fff;
+  color: #12366d;
+}
+
+.btn.solid:hover {
+  background: #cfe0f8;
+}
+
+.btn.ring {
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.45);
+  color: #fff;
+}
+
+.btn.ring:hover {
+  background: rgb(255 255 255 / 0.12);
+  box-shadow: inset 0 0 0 2px #fff;
 }
 
 ::view-transition-old(root),

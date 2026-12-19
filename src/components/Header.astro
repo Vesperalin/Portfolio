@@ -15,7 +15,7 @@ const lang = Astro.currentLocale as Lang;
       </svg>
     </button>
     <nav id="nav" popover aria-label={ui.nav[lang]}>
-      {sections.map(({ id, nav }) => (
+      {Object.entries(sections).map(([id, { nav }]) => (
         <a href={`#${id}`}>{nav[lang]}</a>
       ))}
     </nav>
