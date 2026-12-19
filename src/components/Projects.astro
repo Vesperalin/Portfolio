@@ -1,0 +1,210 @@
+---
+import { projects } from '../data/projects';
+import { sections } from '../data/sections';
+import { getLang } from '../i18n/ui';
+import Nestumi from './art/Nestumi.astro';
+import Openora from './art/Openora.astro';
+import Pathly from './art/Pathly.astro';
+
+const lang = getLang(Astro.currentLocale);
+const pictures: Record<string, typeof Openora> = {
+  openora: Openora,
+  pathly: Pathly,
+  nestumi: Nestumi,
+};
+---
+
+<section class="wrap" id="projects">
+  <h2>{sections.projects.title[lang]}</h2>
+  {projects.map(({ id, name, tone, status, text, tech, stages, links }, index) => {
+    const Picture = pictures[id];
+    return (
+      <article class:list={['card', tone]} style={`--index: ${index}`}>
+        <div>
+          <div class="title">
+            <h3>{name}</h3>
+            {status && <span class="status">{status[lang]}</span>}
+          </div>
+          <p>{text[lang]}</p>
+          {tech && (
+            <ul class="tech">
+              {tech.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          )}
+          {stages && (
+            <ol class="stages">
+              {stages.map((stage) => (
+                <li>{stage[lang]}</li>
+              ))}
+            </ol>
+          )}
+          <div class="actions">
+            {links.map(({ label, href }) => (
+              <a class="btn" href={href} aria-label={`${label[lang]}, ${name}`}>
+                {label[lang]}
+              </a>
+            ))}
+          </div>
+        </div>
+        {Picture && <Picture />}
+      </article>
+    );
+  })}
+</section>
+
+<style>
+  section {
+    padding-block: var(--section);
+    scroll-margin-top: -4.5rem;
+  }
+
+  .card {
+    display: grid;
+    align-items: center;
+    gap: 2rem 4rem;
+    margin-bottom: 1.25rem;
+    padding: 1.5rem;
+    border-radius: 2.5rem;
+  }
+
+  .hero,
+  .deep {
+    background: var(--hero);
+    color: var(--on-blue);
+    --bright: #fff;
+  }
+
+  .deep {
+    background: var(--navy);
+    color: var(--on-navy);
+  }
+
+  .light {
+    background: var(--ice);
+  }
+
+  h3 {
+    color: inherit;
+    font-size: clamp(2.4rem, 5vw, 4rem);
+    line-height: 1;
+    letter-spacing: -0.05em;
+  }
+
+  .hero h3,
+  .deep h3 {
+    color: #fff;
+  }
+
+  .light h3 {
+    color: var(--ink);
+  }
+
+  .title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.8rem;
+  }
+
+  .status {
+    padding: 0.2rem 0.8rem;
+    border-radius: 99px;
+    background: var(--accent);
+    color: var(--page);
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  p {
+    max-width: 58ch;
+    margin-top: 1rem;
+    font-size: 1.1rem;
+  }
+
+  .tech {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 1.1rem;
+  }
+
+  .tech li {
+    padding: 0.2rem 0.75rem;
+    border-radius: 99px;
+    background: rgb(255 255 255 / 0.16);
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+
+  .stages {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+    color: var(--muted);
+    font-size: 0.95rem;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .stages li::before {
+    content: '';
+    display: block;
+    height: 0.5rem;
+    margin-bottom: 0.5rem;
+    border-radius: 99px;
+    background: var(--ice-2);
+  }
+
+  .stages li:first-child {
+    color: var(--ink);
+  }
+
+  .stages li:first-child::before {
+    background: linear-gradient(90deg, var(--accent) 60%, var(--ice-2) 60%);
+  }
+
+  .actions {
+    margin-top: 1.5rem;
+  }
+
+  .btn {
+    background: #fff;
+    color: var(--ocean);
+  }
+
+  .btn:hover {
+    background: var(--sky);
+  }
+
+  .light .btn {
+    background: var(--page);
+    color: var(--ink);
+  }
+
+  .light .btn:hover {
+    background: var(--ice-2);
+  }
+
+  @media (min-width: 48rem) {
+    .card {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      min-height: 28rem;
+      padding: clamp(1.5rem, 4.5vw, 3.75rem);
+    }
+  }
+
+  @media (min-width: 64rem) and (min-height: 45rem) {
+    .card {
+      position: sticky;
+      top: calc(6.25rem + var(--index) * 1.1rem);
+    }
+
+    .card:has(:focus-visible) {
+      z-index: 1;
+    }
+  }
+</style>

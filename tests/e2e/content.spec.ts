@@ -1,0 +1,109 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+const languages = [
+  { path: '/', tech: 'Tooling and AI', copy: 'Copy address', copied: 'Copied' },
+  { path: '/pl/', tech: 'Narzędzia i AI', copy: 'Kopiuj adres', copied: 'Skopiowano' },
+];
+
+for (const { path, tech, copy, copied } of languages) {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`${path} wide page has no axe errors, ${colorScheme}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme });
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(path);
+
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    });
+  }
+
+  for (const width of [320, 375, 1024, 1440]) {
+    test(`${path} tech panels open one at a time and fit at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(path);
+      await expect(page.locator('#tech details[open]')).toHaveCount(1);
+
+      const panels = page.locator('#tech details');
+      for (const panel of await panels.all()) {
+        if ((await panel.getAttribute('open')) === null) await panel.locator('summary').click();
+        await expect(page.locator('#tech details[open]')).toHaveCount(1);
+        await expect(panel.locator('li').last()).toBeVisible();
+
+        const cut = () =>
+          panel.evaluate((element) => [
+            element.scrollWidth - element.clientWidth,
+            element.scrollHeight - element.clientHeight,
+          ]);
+        await expect.poll(cut).toEqual([0, 0]);
+      }
+    });
+  }
+
+  test(`${path} loads and scrolls without errors in the console`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+
+    await page.goto(path, { waitUntil: 'networkidle' });
+    await page.locator('footer').scrollIntoViewIfNeeded();
+    expect(errors).toEqual([]);
+  });
+
+  test(`${path} copies the address`, async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: async (text: string) => (document.title = text) },
+      });
+    });
+    await page.goto(path);
+    await page.getByRole('button', { name: copy }).click();
+
+    await expect(page.getByRole('status')).toHaveText(copied);
+    await expect(page).toHaveTitle('blazyczek.klaudia@gmail.com');
+  });
+
+  test(`${path} is complete without JavaScript`, async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto(path);
+
+    await expect(page.locator('h1')).toHaveText(/Klaudia\s+Błażyczek\s+Software Engineer/);
+    await expect(page.locator('h2')).toHaveCount(6);
+    for (const heading of await page.locator('h2').all()) await expect(heading).toBeVisible();
+    await page.locator('summary', { hasText: tech }).click();
+    await expect(page.getByText('Turborepo')).toBeVisible();
+    await expect(page.getByRole('button', { name: copy })).toBeHidden();
+    await expect(page.locator('.stream')).toBeHidden();
+    await context.close();
+  });
+}
+
+test('a focused link is never hidden under another project card', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await page.locator('#tech h2').scrollIntoViewIfNeeded();
+  const link = page.getByRole('link', { name: 'Repository, Pathly' });
+  await link.focus();
+
+  const onTop = () =>
+    link.evaluate((element) => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return element.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+    });
+  await expect.poll(onTop).toBe(true);
+});
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`an unknown address returns 404 with a way back, ${colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.setViewportSize({ width: 320, height: 640 });
+    const response = await page.goto('/pl/missing/');
+    expect(response?.status()).toBe(404);
+
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.getByRole('link', { name: 'Przejdź na stronę główną' }).click();
+    await expect(page).toHaveURL(/\/pl\/$/);
+  });
+}

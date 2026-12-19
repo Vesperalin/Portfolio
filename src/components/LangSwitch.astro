@@ -1,0 +1,61 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { getLang, ui } from '../i18n/ui';
+
+const lang = getLang(Astro.currentLocale);
+const names = { en: 'English', pl: 'Polski' };
+---
+
+<div class="switch" role="group" aria-label={ui.language[lang]}>
+  {(['en', 'pl'] as const).map((code) => (
+    <a
+      href={getRelativeLocaleUrl(code)}
+      lang={code}
+      hreflang={code}
+      data-lang={code}
+      aria-label={`${code.toUpperCase()}, ${names[code]}`}
+      aria-current={code === lang ? 'true' : undefined}
+    >
+      {code.toUpperCase()}
+    </a>
+  ))}
+</div>
+
+<style>
+  .switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 5.25rem;
+    height: 2.75rem;
+    padding: 0.25rem;
+    border-radius: 99px;
+    background: var(--page);
+  }
+
+  a {
+    display: grid;
+    place-items: center;
+    border-radius: 99px;
+    color: var(--muted);
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--ink);
+  }
+
+  a[aria-current] {
+    background: var(--accent);
+    color: var(--page);
+  }
+
+  @media (forced-colors: active) {
+    a[aria-current] {
+      background: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+  }
+</style>

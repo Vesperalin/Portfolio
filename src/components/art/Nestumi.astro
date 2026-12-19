@@ -1,0 +1,42 @@
+---
+const slots = '. mid-two . . . . on . mid-two mid . . . . . mid-two . . . .'.split(' ');
+---
+
+<div aria-hidden="true">
+  {slots.map((slot) => (
+    <i class={slot === '.' ? undefined : slot.replace('-', ' ')} />
+  ))}
+</div>
+
+<style>
+  div {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: repeat(5, 1.6rem);
+    gap: 0.6rem;
+  }
+
+  i {
+    border-radius: 0.9rem;
+    background: var(--page);
+  }
+
+  .mid {
+    background: var(--ice-2);
+  }
+
+  .two {
+    grid-row: span 2;
+  }
+
+  .on {
+    grid-row: span 3;
+    background: var(--accent);
+  }
+
+  @media (min-width: 48rem) {
+    div {
+      grid-template-rows: repeat(5, 2.6rem);
+    }
+  }
+</style>

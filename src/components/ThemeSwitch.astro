@@ -1,0 +1,133 @@
+---
+import { getLang, ui } from '../i18n/ui';
+import Icon from './Icon.astro';
+
+const lang = getLang(Astro.currentLocale);
+---
+
+<button id="theme" type="button" role="switch" aria-checked="false" aria-label={ui.darkTheme[lang]}>
+  <Icon name="sun" />
+  <Icon name="moon" />
+</button>
+
+<script>
+  import { find } from '../lib/dom';
+
+  const root = document.documentElement;
+  const button = find('#theme', HTMLButtonElement);
+
+  const set = (theme: 'light' | 'dark') => {
+    root.dataset.theme = theme;
+    button.setAttribute('aria-checked', String(theme === 'dark'));
+  };
+
+  const toggle = () => {
+    const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    set(theme);
+    try {
+      localStorage.setItem('theme', theme);
+    } catch {}
+  };
+
+  const hasChoice = () => {
+    try {
+      return ['light', 'dark'].includes(localStorage.getItem('theme') ?? '');
+    } catch {
+      return false;
+    }
+  };
+
+  set(root.dataset.theme === 'dark' ? 'dark' : 'light');
+
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ({ matches }) => {
+    if (!hasChoice()) set(matches ? 'dark' : 'light');
+  });
+
+  button.addEventListener('click', async () => {
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (calm || !document.startViewTransition) return toggle();
+
+    const box = button.getBoundingClientRect();
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+
+    const transition = document.startViewTransition(toggle);
+    const ready = await transition.ready.then(
+      () => true,
+      () => false,
+    );
+    if (!ready) return;
+    root.animate(
+      { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+      { duration: 650, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' },
+    );
+  });
+</script>
+
+<style>
+  button {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    place-items: center;
+    width: 4.85rem;
+    height: 2.75rem;
+    padding: 0.25rem;
+    border-radius: 99px;
+    background: var(--page);
+    color: var(--muted);
+  }
+
+  :root:not([data-theme]) button {
+    display: none;
+  }
+
+  button::before {
+    content: '';
+    position: absolute;
+    inset: 0.25rem auto 0.25rem 0.25rem;
+    width: calc(50% - 0.25rem);
+    border-radius: 99px;
+    background: var(--accent);
+  }
+
+  :root[data-theme='dark'] button::before {
+    translate: 100% 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    button::before {
+      transition: translate 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+    }
+  }
+
+  button :global(.icon) {
+    position: relative;
+    width: 1.1rem;
+  }
+
+  button:hover {
+    color: var(--ink);
+  }
+
+  :root[data-theme='light'] button :global(.icon:first-child),
+  :root[data-theme='dark'] button :global(.icon:last-child) {
+    color: var(--page);
+  }
+
+  @media (forced-colors: active) {
+    button::before {
+      background: Highlight;
+    }
+
+    button :global(.icon) {
+      color: ButtonText;
+    }
+
+    :root[data-theme='light'] button :global(.icon:first-child),
+    :root[data-theme='dark'] button :global(.icon:last-child) {
+      color: HighlightText;
+    }
+  }
+</style>

@@ -1,0 +1,329 @@
+---
+import { sections } from '../data/sections';
+import { agents, kit, kitTitle, lead, me, merge } from '../data/workflow';
+import { getLang } from '../i18n/ui';
+import Icon from './Icon.astro';
+
+const lang = getLang(Astro.currentLocale);
+---
+
+<section class="slab" id="how">
+  <h2>{sections.how.title[lang]}</h2>
+  <p class="lead">{lead[lang]}</p>
+  <div class="flow" data-play="again">
+    <div class="agents">
+      <ol>
+        {agents.map(({ icon, name, text, withMe }, index) => (
+          <li class="step" style={`--index: ${index}`}>
+            <div class="node">
+              <Icon name={icon} />
+              {withMe && (
+                <i>
+                  <Icon name="me" />
+                </i>
+              )}
+            </div>
+            <b>{name[lang]}</b>
+            <span>{text[lang]}</span>
+          </li>
+        ))}
+      </ol>
+      <div class="kit">
+        <h3>{kitTitle[lang]}</h3>
+        <ul>
+          {kit.map(({ icon, name, text }) => (
+            <li>
+              <b>
+                <Icon name={icon} />
+                {name[lang]}
+              </b>
+              {text[lang]}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+    <div class="step side me" style={`--index: ${agents.length}`}>
+      <div class="node">
+        <Icon name={me.icon} />
+      </div>
+      <b>{me.name[lang]}</b>
+      <span>{me.text[lang]}</span>
+    </div>
+    <div class="step side merge" style={`--index: ${agents.length + 1}`}>
+      <div class="node">
+        <Icon name={merge.icon} />
+      </div>
+      <b>{merge.name[lang]}</b>
+      <span>{merge.text[lang]}</span>
+    </div>
+  </div>
+</section>
+
+<style>
+  section {
+    padding-block: var(--section);
+    padding-inline: clamp(1rem, 4vw, 3.5rem);
+    background: var(--deep);
+    color: var(--on-navy);
+  }
+
+  h2,
+  h3,
+  b {
+    color: #fff;
+  }
+
+  h2 {
+    margin-bottom: 0.9rem;
+  }
+
+  .lead {
+    max-width: 52ch;
+    margin-bottom: clamp(2rem, 4vw, 3.25rem);
+    font-size: 1.2rem;
+  }
+
+  .flow {
+    --node: 3.5rem;
+    --pad: 1.25rem;
+    --gap: 1.5rem;
+    --hidden: inset(0 0 100%);
+    display: grid;
+    gap: var(--gap);
+  }
+
+  .agents {
+    display: grid;
+    gap: 2rem 1.5rem;
+    padding: var(--pad);
+    border-radius: 2rem;
+    background: var(--deep-2);
+  }
+
+  ol {
+    display: grid;
+    align-content: start;
+    gap: var(--gap);
+  }
+
+  .step {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--node) minmax(0, 1fr);
+    align-content: center;
+    column-gap: 1.1rem;
+    min-height: var(--node);
+    line-height: 1.35;
+  }
+
+  .side {
+    margin-inline: var(--pad);
+  }
+
+  .node {
+    position: relative;
+    z-index: 1;
+    grid-row: span 2;
+    display: grid;
+    place-items: center;
+    width: var(--node);
+    height: var(--node);
+    border-radius: 1.4rem;
+    background: var(--sky);
+    color: var(--navy);
+  }
+
+  .node :global(.icon) {
+    width: 1.6rem;
+  }
+
+  .node i {
+    position: absolute;
+    right: -0.6rem;
+    bottom: -0.6rem;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    outline: 4px solid var(--bright);
+    background: #fff;
+  }
+
+  .node i :global(.icon) {
+    width: 1.1rem;
+  }
+
+  .me .node {
+    border-radius: 50%;
+    outline: 0.5rem solid var(--bright);
+    background: #fff;
+  }
+
+  .merge .node {
+    border-radius: 50%;
+    background: var(--bright);
+    color: var(--night);
+  }
+
+  .step b {
+    align-self: end;
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+
+  li.step:not(:last-child)::after,
+  .me::after {
+    content: '';
+    position: absolute;
+    top: var(--node);
+    bottom: calc(var(--gap) * -1);
+    left: calc(var(--node) / 2 - 2px);
+    width: 4px;
+    background: var(--sky);
+  }
+
+  h3 {
+    margin-bottom: 0.75rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  .kit ul {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .kit li {
+    padding: 1rem 1.15rem 1.1rem;
+    border-radius: 1.25rem;
+    background: var(--deep);
+    line-height: 1.4;
+  }
+
+  .kit b {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  .kit :global(.icon) {
+    color: var(--sky);
+  }
+
+  @media (min-width: 40rem) and (max-width: 63.99rem) {
+    .agents {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .flow {
+      --node: 4rem;
+      --pad: 2rem;
+      --gap: 1rem;
+      --hidden: inset(0 100% 0 0);
+      --side: 9rem;
+      grid-template-columns: minmax(0, 1fr) var(--side) var(--side);
+    }
+
+    ol {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0;
+    }
+
+    .step {
+      display: block;
+      align-content: start;
+      text-align: center;
+    }
+
+    .side {
+      margin: var(--pad) 0 0;
+    }
+
+    .node {
+      margin-inline: auto;
+    }
+
+    .step b {
+      display: block;
+      margin-top: 0.9rem;
+    }
+
+    .step > span {
+      display: block;
+      max-width: 16ch;
+      margin: 0.15rem auto 0;
+    }
+
+    li.step::after,
+    li.step:not(:last-child)::after,
+    .me::after {
+      content: '';
+      position: absolute;
+      top: calc(var(--node) / 2 - 2px);
+      bottom: auto;
+      left: calc(50% + var(--node) / 2);
+      width: calc(100% - var(--node));
+      height: 4px;
+      background: var(--sky);
+    }
+
+    li.step:last-child::after {
+      width: calc(50% - var(--node) + var(--pad) + var(--gap) + var(--side) / 2);
+    }
+
+    .me::after {
+      width: calc(100% + var(--gap) - var(--node));
+    }
+
+    .kit ul {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-state='wait'] .node {
+      opacity: 0.25;
+    }
+
+    [data-state='play'] .node {
+      animation: light 0.35s calc(var(--index) * 0.55s) backwards;
+    }
+
+    [data-state='wait'] .step::after {
+      clip-path: var(--hidden);
+    }
+
+    [data-state='play'] .step::after {
+      animation: link 0.3s linear calc(var(--index) * 0.55s + 0.28s) backwards;
+    }
+  }
+
+  @keyframes light {
+    from {
+      opacity: 0.25;
+      scale: 0.86;
+    }
+
+    60% {
+      scale: 1.08;
+    }
+  }
+
+  @keyframes link {
+    from {
+      clip-path: var(--hidden);
+    }
+
+    to {
+      clip-path: inset(0);
+    }
+  }
+</style>
