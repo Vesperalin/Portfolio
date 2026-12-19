@@ -11,15 +11,15 @@ const oldestFirst = jobs.toSorted((a, b) => a.from.localeCompare(b.from));
 
 <section class="wrap" id="experience" style={`--months: ${months}`}>
   <h2>{sections.experience.title[lang]}</h2>
-  <div class="chart" aria-hidden="true">
+  <div class="chart" aria-hidden="true" data-play="once">
     <div class="track years">
       {years.map(({ year, style }) => (
         <span style={style}>{year}</span>
       ))}
     </div>
-    {oldestFirst.map((job) => (
+    {oldestFirst.map((job, index) => (
       <div class="track">
-        <span class:list={['bar', { now: !job.to }]} style={bar(job).style}>
+        <span class:list={['bar', { now: !job.to }]} style={`${bar(job).style}; --index: ${index}`}>
           {job.name}
         </span>
       </div>
@@ -33,7 +33,7 @@ const oldestFirst = jobs.toSorted((a, b) => a.from.localeCompare(b.from));
           <h3>{job.name}</h3>
           <p>{job.role[lang]}</p>
           <p class="when">{job.when[lang]}</p>
-          <div class="track strip" aria-hidden="true">
+          <div class="track strip" aria-hidden="true" data-play="once">
             {years.map((year) => (
               <i style={year.style} />
             ))}
@@ -241,6 +241,28 @@ const oldestFirst = jobs.toSorted((a, b) => a.from.localeCompare(b.from));
       padding: 0;
       overflow: hidden;
       clip-path: inset(50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-state='wait'] .bar,
+    [data-state='wait'] .on {
+      clip-path: inset(0 100% 0 0 round 99px);
+    }
+
+    [data-state='play'] .bar,
+    [data-state='play'] .on {
+      animation: grow 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--index, 0) * 0.14s) backwards;
+    }
+  }
+
+  @keyframes grow {
+    from {
+      clip-path: inset(0 100% 0 0 round 99px);
+    }
+
+    to {
+      clip-path: inset(0 round 99px);
     }
   }
 </style>

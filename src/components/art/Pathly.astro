@@ -1,5 +1,8 @@
-<svg viewBox="0 0 620 170" aria-hidden="true">
-  <path d="M14 150 74 118 118 130 190 66 236 92 318 24 382 84 430 62 500 112 606 138"></path>
+<svg viewBox="0 0 620 170" aria-hidden="true" data-play="once">
+  <path
+    pathLength="1"
+    d="M14 150 74 118 118 130 190 66 236 92 318 24 382 84 430 62 500 112 606 138"
+  ></path>
   <circle cx="14" cy="150" r="9"></circle>
   <circle cx="318" cy="24" r="9"></circle>
   <circle cx="606" cy="138" r="9"></circle>
@@ -21,5 +24,25 @@
 
   circle {
     fill: #fff;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    path {
+      stroke-dasharray: 1;
+    }
+
+    [data-state='wait'] path {
+      stroke-dashoffset: 1;
+    }
+
+    [data-state='play'] path {
+      animation: trace 1.8s ease-in-out backwards;
+    }
+  }
+
+  @keyframes trace {
+    from {
+      stroke-dashoffset: 1;
+    }
   }
 </style>

@@ -29,11 +29,12 @@ for (const { path, tech, copy, copied } of languages) {
         await expect(page.locator('#tech details[open]')).toHaveCount(1);
         await expect(panel.locator('li').last()).toBeVisible();
 
-        const cut = await panel.evaluate((el) => [
-          el.scrollWidth - el.clientWidth,
-          el.scrollHeight - el.clientHeight,
-        ]);
-        expect(cut).toEqual([0, 0]);
+        const cut = () =>
+          panel.evaluate((el) => [
+            el.scrollWidth - el.clientWidth,
+            el.scrollHeight - el.clientHeight,
+          ]);
+        await expect.poll(cut).toEqual([0, 0]);
       }
     });
   }
@@ -62,6 +63,7 @@ for (const { path, tech, copy, copied } of languages) {
     await page.locator('summary', { hasText: tech }).click();
     await expect(page.getByText('Turborepo')).toBeVisible();
     await expect(page.getByRole('button', { name: copy })).toBeHidden();
+    await expect(page.locator('.stream')).toBeHidden();
     await context.close();
   });
 }

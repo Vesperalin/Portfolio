@@ -2,42 +2,62 @@
 import { links, intro } from '../data/profile';
 import { sections } from '../data/sections';
 import type { Lang } from '../i18n/ui';
+import Stream from './Stream.astro';
 
 const lang = Astro.currentLocale as Lang;
 ---
 
 <div class="scene">
-  <h1>
-    <span class="name">
-      Klaudia <span>Błażyczek</span>
-    </span>
-    <span class="role" set:text=" Software Engineer" />
-  </h1>
-  <div class="row">
-    <p>{intro[lang]}</p>
-    <div class="actions">
-      <a class="btn solid" href={`mailto:${links.email}`}>
-        {sections.contact.title[lang]}
-      </a>
-      <a class="btn ring" href={links.github}>
-        GitHub
-      </a>
-      <a class="btn ring" href={links.linkedin}>
-        LinkedIn
-      </a>
+  <div class="intro">
+    <h1>
+      <span class="name">
+        Klaudia <span>Błażyczek</span>
+      </span>
+      <span class="role" set:text=" Software Engineer" />
+    </h1>
+    <div class="row">
+      <p>{intro[lang]}</p>
+      <div class="actions">
+        <a class="btn solid" href={`mailto:${links.email}`}>
+          {sections.contact.title[lang]}
+        </a>
+        <a class="btn ring" href={links.github}>
+          GitHub
+        </a>
+        <a class="btn ring" href={links.linkedin}>
+          LinkedIn
+        </a>
+      </div>
     </div>
   </div>
+  <Stream />
 </div>
 
 <style>
   .scene {
     width: min(100% - 1rem, 82rem);
+    min-height: min(100svh - 6rem, 52rem);
     margin: 0.5rem auto 0;
-    padding: 1.75rem 1.25rem 2.25rem;
+    display: grid;
+    grid-template: auto minmax(20rem, 1fr) / minmax(0, 1fr);
     border-radius: 2rem;
+    overflow: hidden;
     background: var(--hero);
     color: #dce9fb;
     --bright: #fff;
+  }
+
+  .intro {
+    padding: 1.5rem 1.25rem 1rem;
+  }
+
+  :root:not([data-theme]) .scene {
+    display: block;
+    min-height: 0;
+  }
+
+  :root:not([data-theme]) .intro {
+    padding-bottom: 2.25rem;
   }
 
   h1 {
@@ -55,7 +75,8 @@ const lang = Astro.currentLocale as Lang;
   .role {
     margin-top: 0.25em;
     color: var(--sky);
-    font-size: 0.59em;
+    font-size: 0.57em;
+    white-space: nowrap;
     line-height: 1.1;
     letter-spacing: -0.015em;
   }
@@ -82,9 +103,16 @@ const lang = Astro.currentLocale as Lang;
     font-size: 0.95rem;
   }
 
+  @media (max-width: 22rem) {
+    .btn {
+      padding-inline: 0.6rem;
+      font-size: 0.875rem;
+    }
+  }
+
   @media (min-width: 38rem) {
     h1 {
-      font-size: min(10vw, 8.5rem);
+      font-size: min(10vw, 8.5rem, 17svh);
       line-height: 1;
     }
 
@@ -101,9 +129,14 @@ const lang = Astro.currentLocale as Lang;
   @media (min-width: 48rem) {
     .scene {
       width: min(100% - 1.5rem, 82rem);
+      min-height: min(100svh - 6.5rem, 54rem);
       margin-top: 0.75rem;
-      padding: clamp(2rem, 5vw, 4.5rem) clamp(1.5rem, 4.4vw, 3.75rem);
+      grid-template-rows: auto minmax(17rem, 1fr);
       border-radius: 2.75rem;
+    }
+
+    .intro {
+      padding: clamp(1.75rem, 4.5svh, 3.5rem) clamp(1.5rem, 4.4vw, 3.75rem) 0;
     }
 
     p {
