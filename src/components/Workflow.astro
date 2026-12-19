@@ -229,8 +229,8 @@ const lang = getLang(Astro.currentLocale);
       --pad: 2rem;
       --gap: 1rem;
       --hidden: inset(0 100% 0 0);
-      --side: 9rem;
-      grid-template-columns: minmax(0, 1fr) var(--side) var(--side);
+      --column: 9rem;
+      grid-template-columns: minmax(0, 1fr) var(--column) var(--column);
     }
 
     ol {
@@ -277,7 +277,7 @@ const lang = getLang(Astro.currentLocale);
     }
 
     li.step:last-child::after {
-      width: calc(50% - var(--node) + var(--pad) + var(--gap) + var(--side) / 2);
+      width: calc(50% - var(--node) + var(--pad) + var(--gap) + var(--column) / 2);
     }
 
     .me::after {
@@ -289,7 +289,7 @@ const lang = getLang(Astro.currentLocale);
     }
   }
 
-  @media (prefers-reduced-motion: no-preference) {
+  @media screen and (prefers-reduced-motion: no-preference) {
     [data-state='wait'] .node {
       opacity: 0.25;
     }

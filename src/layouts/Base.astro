@@ -70,4 +70,10 @@ const lang = getLang(Astro.currentLocale);
   .skip:not(:focus) {
     translate: 0 -6rem;
   }
+
+  @media print {
+    .skip {
+      display: none;
+    }
+  }
 </style>

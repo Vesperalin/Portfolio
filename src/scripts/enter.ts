@@ -1,7 +1,7 @@
+import { isAtPageEnd } from '../lib/page';
 import { scatter } from '../lib/scatter';
 
 const START_LINE = 0.8;
-const NEAR_END = 60;
 
 const top = (element: Element) => element.getBoundingClientRect().top;
 
@@ -14,11 +14,10 @@ const arrive = (element: Element) => {
   waiting.delete(element);
 };
 
-const check = () => {
-  const pageEnd = document.documentElement.scrollHeight - NEAR_END;
-  const atEnd = scrollY + innerHeight >= pageEnd;
+const arriveAbove = (line: number) => {
+  const atEnd = isAtPageEnd();
   for (const element of waiting) {
-    if (atEnd || top(element) < innerHeight * START_LINE) arrive(element);
+    if (atEnd || top(element) < line) arrive(element);
   }
 };
 
@@ -33,8 +32,11 @@ for (const list of document.querySelectorAll('[data-pieces]')) {
 
 for (const element of waiting) element.setAttribute('data-arrival', 'wait');
 
-addEventListener('scroll', check, { passive: true });
-addEventListener('resize', check);
+const showWhatIsOnScreen = () => arriveAbove(innerHeight);
+
+addEventListener('scroll', () => arriveAbove(innerHeight * START_LINE), { passive: true });
+addEventListener('resize', showWhatIsOnScreen);
+new ResizeObserver(showWhatIsOnScreen).observe(document.body);
 document.addEventListener('focusin', ({ target }) => {
   for (const element of waiting) {
     if (target instanceof Node && element.contains(target)) arrive(element);

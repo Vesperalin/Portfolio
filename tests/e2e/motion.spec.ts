@@ -1,11 +1,25 @@
 import { expect, test, type Page } from '@playwright/test';
 
+const picture = (page: Page) =>
+  page.locator('canvas').evaluate((element: HTMLCanvasElement) => element.toDataURL());
+
+const waitForPaint = (page: Page) =>
+  expect
+    .poll(() =>
+      page.locator('canvas').evaluate((element: HTMLCanvasElement) =>
+        element
+          .getContext('2d')
+          ?.getImageData(0, 0, element.width, element.height)
+          .data.some((value) => value > 0),
+      ),
+    )
+    .toBe(true);
+
 const moves = async (page: Page) => {
-  const picture = () =>
-    page.locator('canvas').evaluate((element: HTMLCanvasElement) => element.toDataURL());
-  const before = await picture();
+  await waitForPaint(page);
+  const before = await picture(page);
   await page.waitForTimeout(300);
-  return (await picture()) !== before;
+  return (await picture(page)) !== before;
 };
 
 for (const width of [375, 1440]) {
@@ -26,12 +40,11 @@ for (const width of [375, 1440]) {
 test('the paused code stream is repainted when the theme changes', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
   await page.goto('/');
-  const picture = () =>
-    page.locator('canvas').evaluate((element: HTMLCanvasElement) => element.toDataURL());
-  const before = await picture();
+  await waitForPaint(page);
+  const before = await picture(page);
 
   await page.getByRole('switch', { name: 'Dark theme' }).click();
-  await expect.poll(picture).not.toBe(before);
+  await expect.poll(() => picture(page)).not.toBe(before);
 });
 
 const hiddenBlocks = (page: Page) =>
@@ -75,6 +88,49 @@ test('what is on screen at the start is never hidden', async ({ page }) => {
   );
 });
 
+test('closing a tech panel on a phone leaves no empty space below', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+  const panel = page.locator('#tech summary').first();
+  await panel.evaluate((element) => element.scrollIntoView({ behavior: 'instant' }));
+  const heading = page.getByRole('heading', { name: 'How I work with AI' });
+  await expect(heading).toHaveAttribute('data-arrival', 'wait');
+
+  await panel.evaluate((element) => {
+    if (element instanceof HTMLElement) element.click();
+  });
+  await expect(page.locator('#tech details[open]')).toHaveCount(0);
+  await expect(heading).toHaveAttribute('data-arrival', 'done');
+});
+
+test('lines join all the steps up to the merge', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await page.locator('.flow').evaluate((flow) => flow.scrollIntoView({ behavior: 'instant' }));
+  const reviewer = page.locator('.flow ol .step').last();
+  const gap = () =>
+    reviewer.evaluate((step) => {
+      const me = document.querySelector('.flow .me .node')?.getBoundingClientRect();
+      const node = step.querySelector('.node')?.getBoundingClientRect();
+      const line = Number.parseFloat(getComputedStyle(step, '::after').width);
+      return me && node ? Math.abs(node.right + line - me.left) : Infinity;
+    });
+  await expect.poll(gap).toBeLessThan(2);
+});
+
+test('a printed page has complete drawings and no skip link', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await expect(page.locator('.flow')).toHaveAttribute('data-state', 'wait');
+  await page.emulateMedia({ media: 'print' });
+
+  await expect(page.getByRole('link', { name: 'Skip to content' })).toBeHidden();
+  expect(await hiddenBlocks(page)).toEqual([]);
+  await expect(page.locator('.flow .node').first()).toHaveCSS('opacity', '1');
+  await expect(page.locator('.chart .bar').first()).toHaveCSS('clip-path', 'none');
+  await expect(page.locator('#projects path[pathLength]')).toHaveCSS('stroke-dashoffset', '0px');
+});
+
 test('a block shows up when the keyboard gets to it', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
@@ -95,13 +151,6 @@ test('with reduced motion everything stands still and is complete', async ({ pag
   expect(await moves(page)).toBe(false);
   expect(await hiddenBlocks(page)).toEqual([]);
   await expect(page.getByRole('button', { name: 'Pause animation' })).toBeHidden();
-  const painted = await page.locator('canvas').evaluate((element: HTMLCanvasElement) =>
-    element
-      .getContext('2d')
-      ?.getImageData(0, 0, element.width, element.height)
-      .data.some((value) => value > 0),
-  );
-  expect(painted).toBe(true);
   for (const bar of await page.locator('.bar').all()) {
     await expect(bar).toHaveCSS('clip-path', 'none');
   }

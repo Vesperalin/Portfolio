@@ -28,7 +28,9 @@ const lang = getLang(Astro.currentLocale);
 
 <script>
   import { find } from '../lib/dom';
+  import { isAtPageEnd } from '../lib/page';
 
+  const READING_LINE = 0.45;
   const nav = find('#nav', HTMLElement);
   const marker = find('.marker', HTMLElement);
   const otherLang = find('[data-lang]:not([aria-current])', HTMLAnchorElement);
@@ -38,30 +40,33 @@ const lang = getLang(Astro.currentLocale);
   });
   matchMedia('(min-width: 58rem)').addEventListener('change', () => nav.hidePopover());
 
-  const moveMarker = () => {
-    const current = nav.querySelector('[aria-current]')?.getBoundingClientRect();
-    if (current) marker.style.setProperty('--x', `${current.left}px`);
-    marker.style.setProperty('--width', `${current?.width ?? 0}px`);
-  };
-  new ResizeObserver(moveMarker).observe(nav);
+  const sections = [...nav.querySelectorAll('a')].map((link) => ({
+    link,
+    section: find(link.hash, HTMLElement),
+  }));
 
-  const spy = new IntersectionObserver(
-    (entries) => {
-      for (const { target, isIntersecting } of entries) {
-        const link = find(`[href="#${target.id}"]`, HTMLAnchorElement, nav);
-        if (isIntersecting) {
-          link.setAttribute('aria-current', 'true');
-          otherLang.hash = target.id;
-        } else if (link.hasAttribute('aria-current')) {
-          link.removeAttribute('aria-current');
-          if (otherLang.hash === `#${target.id}`) otherLang.hash = '';
-        }
-      }
-      moveMarker();
-    },
-    { rootMargin: '-45% 0px -54%' },
-  );
-  for (const link of nav.querySelectorAll('a')) spy.observe(find(link.hash, HTMLElement));
+  const markCurrent = () => {
+    const line = isAtPageEnd() ? innerHeight : innerHeight * READING_LINE;
+    const current = sections.findLast(
+      ({ section }) => section.getBoundingClientRect().top < line,
+    )?.link;
+
+    for (const { link } of sections) {
+      if (link === current) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    }
+    otherLang.hash = current?.hash ?? '';
+
+    const place = current?.getBoundingClientRect();
+    if (place) marker.style.setProperty('--x', `${place.left}px`);
+    marker.style.setProperty('--width', `${place?.width ?? 0}px`);
+  };
+
+  addEventListener('scroll', markCurrent, { passive: true });
+  addEventListener('resize', markCurrent);
+  const layout = new ResizeObserver(markCurrent);
+  layout.observe(nav);
+  layout.observe(document.body);
 </script>
 
 <style>

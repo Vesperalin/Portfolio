@@ -128,6 +128,41 @@ test('the marker sits under the section that is on screen', async ({ page }) => 
   }
 });
 
+test('the marker follows its link when the window gets wider', async ({ page }) => {
+  await page.setViewportSize({ width: 1300, height: 900 });
+  await page.goto('/#experience');
+  const link = page.getByRole('link', { name: 'Experience' });
+  const distance = async () => {
+    const line = await page.locator('header .marker').boundingBox();
+    const text = await link.boundingBox();
+    if (!line?.width || !text) return Infinity;
+    return Math.abs(line.x + line.width / 2 - text.x - text.width / 2);
+  };
+  await expect.poll(distance).toBeLessThan(1);
+
+  await page.setViewportSize({ width: 1900, height: 900 });
+  await expect.poll(distance).toBeLessThan(1);
+});
+
+for (const { width, height } of [
+  { width: 1440, height: 800 },
+  { width: 2560, height: 1440 },
+]) {
+  test(`the last section becomes current at ${width} by ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const contact = page.getByRole('link', { name: 'Contact', exact: true });
+    await contact.click();
+
+    await expect(contact).toHaveAttribute('aria-current', 'true');
+    await expect(page.locator('#nav [aria-current]')).toHaveCount(1);
+    await expect(page.getByRole('link', { name: 'PL, Polski' })).toHaveAttribute(
+      'href',
+      /#contact$/,
+    );
+  });
+}
+
 test('changing the language keeps the section', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 800 });
   await page.goto('/#experience');

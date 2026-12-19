@@ -7,7 +7,8 @@
   --line: light-dark(#cbd7e8, #33415a);
   --edge: light-dark(#a9c4ec, #46587a);
   --ink: light-dark(#0c1524, #ffffff);
-  --text: light-dark(#3b4658, #c5cedc);
+  --slate: #3b4658;
+  --text: light-dark(var(--slate), #c5cedc);
   --muted: light-dark(#566176, #9aa6ba);
   --key: #1c5bd8;
   --accent: light-dark(var(--key), #8ab6ff);
