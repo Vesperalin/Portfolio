@@ -1,0 +1,146 @@
+---
+import { links } from '../data/profile';
+import { sections } from '../data/sections';
+import { getLang, ui } from '../i18n/ui';
+import Icon from './Icon.astro';
+
+const lang = getLang(Astro.currentLocale);
+---
+
+<section class="slab" id="contact">
+  <h2>{sections.contact.title[lang]}</h2>
+  <div class="row">
+    <a class="btn solid" href={`mailto:${links.email}`}>
+      {ui.writeEmail[lang]}
+    </a>
+    <span class="address">
+      <a href={`mailto:${links.email}`}>{links.email}</a>
+      <button
+        id="copy"
+        type="button"
+        hidden
+        aria-label={ui.copy[lang]}
+        data-email={links.email}
+        data-copied={ui.copied[lang]}
+        data-failed={ui.copyFailed[lang]}
+      >
+        <Icon name="copy" />
+      </button>
+    </span>
+    <span id="copy-status" role="status"></span>
+  </div>
+  <footer>
+    <p>
+      © {new Date().getFullYear()} Klaudia Błażyczek. {ui.rights[lang]}
+    </p>
+    <ul>
+      <li>
+        <a href={links.github}>GitHub</a>
+      </li>
+      <li>
+        <a href={links.linkedin}>LinkedIn</a>
+      </li>
+    </ul>
+  </footer>
+</section>
+
+<script>
+  import { find } from '../lib/dom';
+
+  const button = find('#copy', HTMLButtonElement);
+  const status = find('#copy-status', HTMLElement);
+  const { email = '', copied = '', failed = '' } = button.dataset;
+  const state = { timer: 0 };
+
+  button.hidden = false;
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(email);
+      status.textContent = copied;
+    } catch {
+      status.textContent = failed;
+    }
+    clearTimeout(state.timer);
+    state.timer = window.setTimeout(() => (status.textContent = ''), 4000);
+  });
+</script>
+
+<style>
+  section {
+    margin-bottom: 0.75rem;
+    padding: clamp(2.5rem, 7vw, 6rem) clamp(1.5rem, 4.6vw, 4rem) 1.75rem;
+    background: var(--hero);
+    color: var(--on-blue);
+    --bright: #fff;
+  }
+
+  h2 {
+    margin-bottom: 1.5rem;
+    color: #fff;
+    font-size: clamp(2.6rem, 8vw, 6.5rem);
+    letter-spacing: -0.055em;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+  }
+
+  .address {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+
+  .address a {
+    min-width: 0;
+    color: #fff;
+    font-size: clamp(1.1rem, 2.6vw, 1.9rem);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  button:not([hidden]) {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border-radius: 50%;
+    color: #fff;
+  }
+
+  button:hover {
+    background: rgb(255 255 255 / 0.15);
+  }
+
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    margin-top: clamp(3rem, 8vw, 6.5rem);
+    padding-top: 1.5rem;
+    border-top: 1.5px solid rgb(255 255 255 / 0.25);
+  }
+
+  ul {
+    display: flex;
+    gap: 1.5rem;
+  }
+
+  footer a {
+    display: block;
+    padding-block: 0.4rem;
+    color: inherit;
+  }
+
+  footer a:hover {
+    color: #fff;
+  }
+</style>

@@ -1,0 +1,46 @@
+---
+import { getAbsoluteLocaleUrl } from 'astro:i18n';
+import { links, university } from '../data/profile';
+import { getLang, ui } from '../i18n/ui';
+
+const lang = getLang(Astro.currentLocale);
+const name = 'Klaudia Błażyczek';
+const role = 'Software Engineer';
+const url = getAbsoluteLocaleUrl(lang);
+const image = new URL(`/og-${lang}.png`, Astro.site).href;
+
+const profile = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  url,
+  inLanguage: lang,
+  mainEntity: {
+    '@type': 'Person',
+    name,
+    jobTitle: role,
+    description: ui.description[lang],
+    url: getAbsoluteLocaleUrl('en'),
+    address: { '@type': 'PostalAddress', addressLocality: 'Wrocław', addressCountry: 'PL' },
+    alumniOf: { '@type': 'CollegeOrUniversity', name: university[lang] },
+    knowsLanguage: ['pl', 'en'],
+    sameAs: [links.github, links.linkedin],
+  },
+};
+---
+
+<link rel="canonical" href={url} />
+<link rel="alternate" hreflang="en" href={getAbsoluteLocaleUrl('en')} />
+<link rel="alternate" hreflang="pl" href={getAbsoluteLocaleUrl('pl')} />
+<link rel="alternate" hreflang="x-default" href={getAbsoluteLocaleUrl('en')} />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={name} />
+<meta property="og:locale" content={{ en: 'en_US', pl: 'pl_PL' }[lang]} />
+<meta property="og:title" content={ui.title[lang]} />
+<meta property="og:description" content={ui.description[lang]} />
+<meta property="og:url" content={url} />
+<meta property="og:image" content={image} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={`${name}, ${role}`} />
+<meta name="twitter:card" content="summary_large_image" />
+<script is:inline type="application/ld+json" set:html={JSON.stringify(profile)} />

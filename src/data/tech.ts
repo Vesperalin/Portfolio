@@ -1,0 +1,85 @@
+import type { Text } from '../i18n/ui';
+
+export const tech: { id: string; title: Text; items: { name: string; icon?: string }[] }[] = [
+  {
+    id: 'frontend',
+    title: { en: 'Frontend', pl: 'Frontend' },
+    items: [
+      { name: 'React', icon: 'react' },
+      { name: 'TypeScript', icon: 'typescript' },
+      { name: 'JavaScript', icon: 'javascript' },
+      { name: 'Next.js', icon: 'nextdotjs' },
+      { name: 'Vite', icon: 'vite' },
+      { name: 'HTML', icon: 'html5' },
+      { name: 'CSS', icon: 'css' },
+      { name: 'i18next', icon: 'i18next' },
+    ],
+  },
+  {
+    id: 'data',
+    title: { en: 'State and data', pl: 'Stan i dane' },
+    items: [
+      { name: 'TanStack Query', icon: 'reactquery' },
+      { name: 'TanStack Router', icon: 'tanstack' },
+      { name: 'Redux Toolkit', icon: 'redux' },
+      { name: 'RTK Query', icon: 'redux' },
+      { name: 'Zod', icon: 'zod' },
+    ],
+  },
+  {
+    id: 'ui',
+    title: { en: 'UI and styling', pl: 'UI i style' },
+    items: [
+      { name: 'Tailwind CSS', icon: 'tailwindcss' },
+      { name: 'shadcn/ui', icon: 'shadcnui' },
+      { name: 'Radix UI', icon: 'radixui' },
+      { name: 'daisyUI', icon: 'daisyui' },
+      { name: 'MUI', icon: 'mui' },
+      { name: 'Ant Design', icon: 'antdesign' },
+      { name: 'styled-components', icon: 'styledcomponents' },
+    ],
+  },
+  {
+    id: 'backend',
+    title: { en: 'Backend', pl: 'Backend' },
+    items: [
+      { name: 'Node.js', icon: 'nodedotjs' },
+      { name: 'Hono', icon: 'hono' },
+      { name: 'Express', icon: 'express' },
+      { name: 'oRPC' },
+      { name: 'PostgreSQL', icon: 'postgresql' },
+      { name: 'Drizzle ORM', icon: 'drizzle' },
+      { name: 'Redis', icon: 'redis' },
+      { name: 'BullMQ' },
+      { name: 'Supabase', icon: 'supabase' },
+    ],
+  },
+  {
+    id: 'testing',
+    title: { en: 'Testing', pl: 'Testy' },
+    items: [
+      { name: 'Vitest', icon: 'vitest' },
+      { name: 'Jest', icon: 'jest' },
+      { name: 'Testing Library', icon: 'testinglibrary' },
+      { name: 'Playwright', icon: 'playwright' },
+      { name: 'MSW', icon: 'mockserviceworker' },
+    ],
+  },
+  {
+    id: 'tooling',
+    title: { en: 'Tooling and AI', pl: 'Narzędzia i AI' },
+    items: [
+      { name: 'Claude Code', icon: 'claude' },
+      { name: 'Codex', icon: 'openai' },
+      { name: 'MCP', icon: 'modelcontextprotocol' },
+      { name: 'Git', icon: 'git' },
+      { name: 'GitHub', icon: 'github' },
+      { name: 'GitLab CI', icon: 'gitlab' },
+      { name: 'Docker', icon: 'docker' },
+      { name: 'pnpm', icon: 'pnpm' },
+      { name: 'Turborepo', icon: 'turborepo' },
+      { name: 'ESLint', icon: 'eslint' },
+      { name: 'Prettier', icon: 'prettier' },
+    ],
+  },
+];

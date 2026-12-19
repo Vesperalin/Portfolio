@@ -1,0 +1,228 @@
+---
+import { sections } from '../data/sections';
+import { tech } from '../data/tech';
+import { getLang } from '../i18n/ui';
+import Icon from './Icon.astro';
+import TechIcon from './TechIcon.astro';
+
+const lang = getLang(Astro.currentLocale);
+---
+
+<section class="wrap" id="tech">
+  <h2>{sections.tech.title[lang]}</h2>
+  <div class="shelf">
+    {tech.map(({ id, title, items }, index) => (
+      <details name="tech" class={id} open={index === 0}>
+        <summary>
+          <h3>{title[lang]}</h3>
+          <Icon name="plus" />
+          <span class="preview">
+            {items.map((item) => (
+              <TechIcon {...item} />
+            ))}
+          </span>
+        </summary>
+        <ul>
+          {items.map((item) => (
+            <li>
+              <TechIcon {...item} />
+              {item.name}
+            </li>
+          ))}
+        </ul>
+      </details>
+    ))}
+  </div>
+</section>
+
+<script>
+  import { find } from '../lib/dom';
+
+  const wide = matchMedia('(min-width: 64rem)');
+
+  for (const panel of find('#tech', HTMLElement).querySelectorAll('details')) {
+    panel.addEventListener('pointerenter', ({ pointerType }) => {
+      if (pointerType === 'mouse' && wide.matches) panel.open = true;
+    });
+    find('summary', HTMLElement, panel).addEventListener('click', (event) => {
+      if (wide.matches && panel.open) event.preventDefault();
+    });
+  }
+</script>
+
+<style>
+  section {
+    padding-bottom: var(--section);
+  }
+
+  .shelf {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  details {
+    --icon: 2rem;
+    overflow: hidden;
+    border-radius: 1.75rem;
+    background: var(--panel);
+    color: var(--panel-text);
+  }
+
+  .frontend {
+    --panel: light-dark(var(--blue), #2f6fce);
+    --panel-text: #fff;
+  }
+
+  .data {
+    --panel: var(--sky);
+    --panel-text: var(--navy);
+  }
+
+  .ui {
+    --panel: var(--bright);
+    --panel-text: var(--night);
+  }
+
+  .backend {
+    --panel: light-dark(var(--navy), #f1f6fd);
+    --panel-text: light-dark(#fff, var(--navy));
+  }
+
+  .testing {
+    --panel: light-dark(#d3e3f9, #3d5f97);
+    --panel-text: light-dark(var(--ocean), #fff);
+  }
+
+  .tooling {
+    --panel: light-dark(#fff, #1d3d73);
+    --panel-text: light-dark(var(--ocean), #fff);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.15rem 1.4rem;
+    border-radius: inherit;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary:focus-visible {
+    outline-color: var(--panel-text);
+    outline-offset: -6px;
+  }
+
+  h3 {
+    color: inherit;
+    font-size: 1.35rem;
+    letter-spacing: -0.03em;
+  }
+
+  [open] :global(.icon) {
+    rotate: 45deg;
+  }
+
+  .preview {
+    display: none;
+  }
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+    gap: 1.25rem 0.5rem;
+    padding: 0.25rem 1.4rem 1.5rem;
+  }
+
+  li {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  @media (min-width: 64rem) {
+    .shelf {
+      display: flex;
+      gap: 0.75rem;
+      height: 32rem;
+    }
+
+    details {
+      --icon: 2.5rem;
+      flex: 1 1 0;
+      min-width: 0;
+      border-radius: 2.25rem;
+    }
+
+    details[open] {
+      flex-grow: 5;
+    }
+
+    summary {
+      flex-direction: column-reverse;
+      height: 32rem;
+      padding: 1.75rem 0;
+    }
+
+    h3 {
+      rotate: 180deg;
+      font-size: 1.5rem;
+      white-space: nowrap;
+      writing-mode: vertical-rl;
+    }
+
+    summary :global(.icon) {
+      display: none;
+    }
+
+    .preview {
+      --icon: 1.65rem;
+      display: grid;
+      grid-template-columns: auto auto;
+      gap: 0.9rem;
+    }
+
+    [open] summary {
+      display: block;
+      height: auto;
+      padding: 1.9rem 2.1rem;
+    }
+
+    [open] h3 {
+      rotate: none;
+      font-size: 2.4rem;
+      writing-mode: initial;
+    }
+
+    [open] .preview {
+      display: none;
+    }
+
+    ul {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.75rem 1rem;
+      padding: 0 2.1rem;
+    }
+  }
+
+  @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+    details {
+      transition: flex-grow 0.55s cubic-bezier(0.3, 0.9, 0.3, 1);
+    }
+
+    [open]::details-content {
+      transition: opacity 0.35s 0.15s;
+    }
+
+    details:not([open])::details-content {
+      opacity: 0;
+    }
+  }
+</style>
