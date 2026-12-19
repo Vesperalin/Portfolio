@@ -1,0 +1,118 @@
+---
+import { ui, type Lang } from '../i18n/ui';
+
+const lang = Astro.currentLocale as Lang;
+---
+
+<button id="theme" type="button" role="switch" aria-checked="false" aria-label={ui.darkTheme[lang]}>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="4"></circle>
+    <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"></path>
+  </svg>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"></path>
+  </svg>
+</button>
+
+<script>
+  const root = document.documentElement;
+  const button = document.querySelector<HTMLButtonElement>('#theme')!;
+
+  const set = (theme: string) => {
+    root.dataset.theme = theme;
+    button.setAttribute('aria-checked', String(theme === 'dark'));
+  };
+
+  const toggle = () => {
+    const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    set(theme);
+    try {
+      localStorage.setItem('theme', theme);
+    } catch {
+      // Storage can be blocked. The choice then lasts until the next page.
+    }
+  };
+
+  set(root.dataset.theme!);
+
+  // The new theme opens as a circle from the switch, where the browser can do it.
+  button.addEventListener('click', async () => {
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (calm || !document.startViewTransition) return toggle();
+
+    const box = button.getBoundingClientRect();
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+
+    const transition = document.startViewTransition(toggle);
+    // A quick second click skips the first animation. The theme is still set.
+    const ready = await transition.ready.then(
+      () => true,
+      () => false,
+    );
+    if (!ready) return;
+    root.animate(
+      { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+      { duration: 650, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' },
+    );
+  });
+</script>
+
+<style>
+  button {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    place-items: center;
+    width: 4.85rem;
+    height: 2.75rem;
+    padding: 0.25rem;
+    border-radius: 99px;
+    background: var(--page);
+    color: var(--muted);
+  }
+
+  /* Without JavaScript the switch does nothing, and the page follows the system. */
+  :root:not([data-theme]) button {
+    display: none;
+  }
+
+  button::before {
+    content: '';
+    position: absolute;
+    inset: 0.25rem auto 0.25rem 0.25rem;
+    width: calc(50% - 0.25rem);
+    border-radius: 99px;
+    background: var(--accent);
+  }
+
+  :root[data-theme='dark'] button::before {
+    translate: 100% 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    button::before {
+      transition: translate 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+    }
+  }
+
+  svg {
+    position: relative;
+    width: 1.1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  button:hover {
+    color: var(--ink);
+  }
+
+  :root[data-theme='light'] svg:first-child,
+  :root[data-theme='dark'] svg:last-child {
+    color: var(--page);
+  }
+</style>

@@ -14,13 +14,16 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "pretest": "astro build",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "astro": "7.5.2"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
     "@types/node": "24.19.5",
     "eslint": "10.17.0",
     "eslint-plugin-astro": "3.2.3",

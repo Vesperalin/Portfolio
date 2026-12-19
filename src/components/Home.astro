@@ -1,0 +1,35 @@
+---
+import { sections } from '../data/sections';
+import { ui, type Lang } from '../i18n/ui';
+import Base from '../layouts/Base.astro';
+
+const lang = Astro.currentLocale as Lang;
+---
+
+<Base title={ui.title[lang]} description={ui.description[lang]}>
+  <div class="wrap hero">
+    <h1>Klaudia Błażyczek</h1>
+    <p>Software Engineer</p>
+  </div>
+  {/* Headings only. Each section becomes its own component. */}
+  {sections.map(({ id, title }) => (
+    <section class="wrap" id={id} aria-labelledby={`${id}-title`}>
+      <h2 id={`${id}-title`}>{title[lang]}</h2>
+    </section>
+  ))}
+</Base>
+
+<style>
+  .hero {
+    padding-block: clamp(4.5rem, 12vw, 9rem);
+  }
+
+  .hero p {
+    margin-top: 1rem;
+    font-size: 1.5rem;
+  }
+
+  section {
+    min-height: 70svh;
+  }
+</style>

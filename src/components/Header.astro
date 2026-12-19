@@ -1,0 +1,178 @@
+---
+import { sections } from '../data/sections';
+import { ui, type Lang } from '../i18n/ui';
+import LangSwitch from './LangSwitch.astro';
+import ThemeSwitch from './ThemeSwitch.astro';
+
+const lang = Astro.currentLocale as Lang;
+---
+
+<header>
+  <div class="bar">
+    <button class="burger" type="button" popovertarget="nav" aria-label={ui.menu[lang]}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 9h14M5 15h14"></path>
+      </svg>
+    </button>
+    <nav id="nav" popover aria-label={ui.nav[lang]}>
+      {sections.map(({ id, nav }) => (
+        <a href={`#${id}`}>{nav[lang]}</a>
+      ))}
+    </nav>
+    <div class="prefs">
+      <LangSwitch />
+      <ThemeSwitch />
+    </div>
+  </div>
+</header>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('#nav')!;
+  const otherLang = document.querySelector<HTMLAnchorElement>('[data-lang]:not([aria-current])')!;
+
+  nav.addEventListener('click', (event) => {
+    if ((event.target as Element).closest('a')) nav.hidePopover();
+  });
+  // An open menu would cover the page after the phone is turned.
+  addEventListener('resize', () => nav.hidePopover());
+
+  // Marks the section in the middle of the screen, and keeps it when the language changes.
+  const spy = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) {
+        const link = nav.querySelector(`[href="#${target.id}"]`)!;
+        if (isIntersecting) {
+          link.setAttribute('aria-current', 'true');
+          otherLang.hash = target.id;
+        } else if (link.hasAttribute('aria-current')) {
+          link.removeAttribute('aria-current');
+          if (otherLang.hash === `#${target.id}`) otherLang.hash = '';
+        }
+      }
+    },
+    { rootMargin: '-45% 0px -54%' },
+  );
+  for (const link of nav.querySelectorAll('a')) spy.observe(document.querySelector(link.hash)!);
+</script>
+
+<style>
+  header {
+    position: sticky;
+    z-index: 10;
+    top: 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  /* Hides the page that scrolls behind the rounded corners. */
+  header::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -0.75rem 0 50%;
+    background: var(--page);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    width: min(100% - 1.5rem, 82rem);
+    height: 4.25rem;
+    margin-inline: auto;
+    padding: 0 0.85rem;
+    border-radius: 99px;
+    background: var(--ice);
+  }
+
+  .prefs {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .burger {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--page);
+    color: var(--ink);
+  }
+
+  .burger svg {
+    width: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  nav {
+    position: fixed;
+    inset: 5.75rem 0.75rem auto;
+    width: auto;
+    max-height: calc(100dvh - 6.5rem);
+    padding: 0.75rem;
+    border: 0;
+    border-radius: 1.75rem;
+    background: var(--ice);
+  }
+
+  nav:popover-open {
+    display: grid;
+  }
+
+  nav::backdrop {
+    background: rgb(7 17 31 / 0.45);
+  }
+
+  nav a {
+    padding: 0.8rem 1.1rem;
+    border-radius: 99px;
+    color: var(--text);
+    font-size: 1.2rem;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color 0.25s,
+      color 0.25s;
+  }
+
+  nav a:hover {
+    background: var(--ice-2);
+    color: var(--ink);
+  }
+
+  nav a[aria-current] {
+    background: var(--page);
+    color: var(--ink);
+  }
+
+  /* Wide enough for the Polish labels, the longer ones. */
+  @media (min-width: 58rem) {
+    .burger {
+      display: none;
+    }
+
+    nav,
+    nav:popover-open {
+      position: static;
+      display: flex;
+      padding: 0;
+      overflow: visible;
+    }
+
+    nav a {
+      padding: 0.45rem 0.9rem;
+      font-size: 1rem;
+    }
+
+    .prefs {
+      gap: 0.6rem;
+    }
+  }
+</style>

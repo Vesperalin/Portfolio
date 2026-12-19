@@ -31,3 +31,7 @@ jobs:
         run: npm run check
       - name: Build and test
         run: npm test
+      - name: Browsers (Chromium, Firefox, Safari engine)
+        run: npx playwright install --with-deps chromium firefox webkit
+      - name: Browser tests and accessibility
+        run: npm run test:e2e -- --browser=all

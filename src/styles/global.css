@@ -1,0 +1,113 @@
+/* light-dark() follows the system until data-theme picks one side. */
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#e3ecfa, #0a1830);
+  --ice: light-dark(#ffffff, #12274c);
+  --ice-2: light-dark(#cddff8, #224682);
+  --line: light-dark(#a9c3e6, #33558a);
+  --ink: light-dark(#0f1c30, #f1f6fd);
+  --text: light-dark(#3a4759, #c3d0e2);
+  --muted: light-dark(#52617a, #9db0cc);
+  --accent: light-dark(#1e4f96, #8fbcf8);
+  --bright: #3d86e8;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  scroll-padding-top: 7rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  background: var(--page);
+  color: var(--text);
+  font: 400 1.0625rem/1.6 var(--font);
+  font-variation-settings: 'ROND' 100;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(2.5rem, 8vw, 5.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+h2 {
+  font-size: clamp(2.1rem, 5vw, 3.75rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+
+h3 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.22em;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--bright);
+  outline-offset: 3px;
+}
+
+.wrap {
+  width: min(100% - 2.5rem, 76rem);
+  margin-inline: auto;
+}
+
+/* The theme switch runs its own animation, see ThemeSwitch.astro. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}

@@ -1,45 +1,67 @@
 ---
+import { Font } from 'astro:assets';
+import Header from '../components/Header.astro';
+import { ui, type Lang } from '../i18n/ui';
+import '../styles/global.css';
+
 interface Props {
   title: string;
   description: string;
 }
 
 const { title, description } = Astro.props;
+const lang = Astro.currentLocale as Lang;
 ---
 
 <!doctype html>
-<html lang={Astro.currentLocale}>
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {/* Placeholder only: remove when the real site goes to main. */}
+    {/* Until the copy is approved: remove before the real site goes to main. */}
     <meta name="robots" content="noindex" />
+    <Font cssVariable="--font" preload />
+    {/* Runs before the first paint, so the theme never flashes. */}
+    <script is:inline>
+      {
+        let saved;
+        try {
+          saved = localStorage.getItem('theme');
+        } catch {
+          // Storage can be blocked. The system theme is fine then.
+        }
+        document.documentElement.dataset.theme =
+          saved ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      }
+    </script>
   </head>
   <body>
-    <main>
+    <a class="skip" href="#main">
+      {ui.skip[lang]}
+    </a>
+    <Header />
+    <main id="main">
       <slot />
     </main>
   </body>
 </html>
 
 <style>
-  :root {
-    color-scheme: light dark;
+  .skip {
+    position: fixed;
+    z-index: 20;
+    top: 1rem;
+    left: 1rem;
+    padding: 0.75rem 1.25rem;
+    border-radius: 99px;
+    background: var(--accent);
+    color: var(--page);
+    font-weight: 600;
   }
 
-  body {
-    margin: 0;
-    min-height: 100dvh;
-    display: grid;
-    place-items: center;
-    font-family: system-ui, sans-serif;
-    background: light-dark(#e3ecfa, #0a1830);
-    color: light-dark(#0f1c30, #f1f6fd);
-  }
-
-  main {
-    padding: 2rem;
+  .skip:not(:focus) {
+    translate: 0 -6rem;
   }
 </style>
