@@ -355,6 +355,13 @@ const update = () => {
   state.frame = requestAnimationFrame(step);
 };
 
+const findSystemFont = () => {
+  setFont(wide.font);
+  context.measureText('a');
+};
+
+findSystemFont();
+
 new ResizeObserver(() => {
   const density = Math.min(devicePixelRatio, 2);
   state.width = canvas.clientWidth;
