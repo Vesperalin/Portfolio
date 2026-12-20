@@ -92,6 +92,7 @@ for (const { path, tech, copy, copied, newTab, offers } of languages) {
   });
 
   test(`${path} copies the address`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'clipboard', {
         value: { writeText: async (text: string) => (document.title = text) },
@@ -122,6 +123,56 @@ for (const { path, tech, copy, copied, newTab, offers } of languages) {
     await context.close();
   });
 }
+
+test('a tech panel opened with the keyboard stays open under a resting mouse', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const panels = page.locator('#tech details');
+  const first = panels.first();
+  await first.evaluate((panel) => panel.scrollIntoView({ block: 'center' }));
+  await first.hover();
+
+  await panels.last().locator('summary').focus();
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(300);
+  await expect(panels.last()).toHaveAttribute('open');
+
+  await panels.nth(1).hover();
+  await expect(panels.nth(1)).toHaveAttribute('open');
+});
+
+test('a failed copy says so', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: () => Promise.reject(new Error('blocked')) },
+    });
+  });
+  await page.goto('/pl/');
+  await page.getByRole('button', { name: 'Kopiuj adres' }).click();
+  await expect(page.getByRole('status')).toHaveText('Nie udało się skopiować');
+});
+
+test('years under the job bars do not touch on a narrow phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+
+  for (const strip of await page.locator('.strip').all()) {
+    const years = await strip.locator('span').evaluateAll((labels) =>
+      labels.map((label) => {
+        const range = document.createRange();
+        range.selectNodeContents(label);
+        const { left, right } = range.getBoundingClientRect();
+        return { left, right };
+      }),
+    );
+    for (const [index, { left }] of years.slice(1).entries()) {
+      expect(left - (years[index]?.right ?? Infinity)).toBeGreaterThan(4);
+    }
+  }
+});
 
 test('project cards never cover each other while scrolling', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });

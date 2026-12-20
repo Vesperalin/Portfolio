@@ -163,6 +163,38 @@ for (const { width, height } of [
   });
 }
 
+for (const { width, height } of [
+  { width: 375, height: 812 },
+  { width: 1440, height: 900 },
+]) {
+  test(`section headings stop below the header at ${width} by ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+
+    for (const section of await page.locator('section[id]').all()) {
+      const distance = await section.evaluate((element) => {
+        location.hash = element.id;
+        const heading = element.querySelector('h2')?.getBoundingClientRect().top ?? 0;
+        return heading - (document.querySelector('header')?.getBoundingClientRect().bottom ?? 0);
+      });
+      expect(distance).toBeGreaterThan(16);
+    }
+  });
+}
+
+test('the menu marks the chosen section in a tall window', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 2200 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+
+  for (const name of ['Projects', 'Experience', 'Tech', 'How I work']) {
+    const link = page.getByRole('link', { name, exact: true });
+    await link.click();
+    await expect(link).toHaveAttribute('aria-current', 'true');
+  }
+});
+
 test('changing the language keeps the section', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 800 });
   await page.goto('/#experience');

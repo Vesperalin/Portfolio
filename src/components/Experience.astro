@@ -39,7 +39,7 @@ const oldestFirst = jobs.toSorted((a, b) => a.from.localeCompare(b.from));
             ))}
             <i class="on" style={style} />
             {years
-              .filter(({ year }) => year >= firstYear && year <= lastYear)
+              .filter(({ year }) => year === firstYear || year === lastYear)
               .map((year) => (
                 <span style={year.style}>{year.year}</span>
               ))}

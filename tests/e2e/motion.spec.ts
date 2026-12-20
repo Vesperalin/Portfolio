@@ -124,6 +124,9 @@ test('a printed page has complete drawings and no skip link', async ({ page }) =
   await expect(page.locator('.flow')).toHaveAttribute('data-state', 'wait');
   await page.emulateMedia({ media: 'print' });
 
+  await expect(page.locator('header')).toHaveCSS('position', 'static');
+  for (const item of await page.locator('#tech li').all()) await expect(item).toBeVisible();
+
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeHidden();
   expect(await hiddenBlocks(page)).toEqual([]);
   await expect(page.locator('.flow .node').first()).toHaveCSS('opacity', '1');
@@ -141,6 +144,20 @@ test('a block shows up when the keyboard gets to it', async ({ page }) => {
     if (link instanceof HTMLElement) link.focus({ preventScroll: true });
   });
   await expect(card).toHaveAttribute('data-arrival', 'done');
+});
+
+test('the code stream rests when nobody can see it', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  expect(await moves(page)).toBe(true);
+
+  await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+  await expect.poll(() => moves(page)).toBe(false);
+
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await expect.poll(() => moves(page)).toBe(true);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(() => moves(page)).toBe(false);
 });
 
 test('with reduced motion everything stands still and is complete', async ({ page }) => {

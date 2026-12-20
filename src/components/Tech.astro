@@ -41,7 +41,7 @@ const lang = getLang(Astro.currentLocale);
   const wide = matchMedia('(min-width: 64rem)');
 
   for (const panel of find('#tech', HTMLElement).querySelectorAll('details')) {
-    panel.addEventListener('pointerenter', ({ pointerType }) => {
+    panel.addEventListener('pointermove', ({ pointerType }) => {
       if (pointerType === 'mouse' && wide.matches) panel.open = true;
     });
     find('summary', HTMLElement, panel).addEventListener('click', (event) => {
@@ -208,6 +208,13 @@ const lang = getLang(Astro.currentLocale);
 
     details:not([open])::details-content {
       opacity: 0;
+    }
+  }
+
+  @media print {
+    details::details-content {
+      content-visibility: visible;
+      block-size: auto;
     }
   }
 </style>

@@ -31,6 +31,7 @@ const lang = getLang(Astro.currentLocale);
   import { isAtPageEnd } from '../lib/page';
 
   const READING_LINE = 0.45;
+  const LOWEST_READING_LINE = 400;
   const nav = find('#nav', HTMLElement);
   const marker = find('.marker', HTMLElement);
   const otherLang = find('[data-lang]:not([aria-current])', HTMLAnchorElement);
@@ -46,7 +47,9 @@ const lang = getLang(Astro.currentLocale);
   }));
 
   const markCurrent = () => {
-    const line = isAtPageEnd() ? innerHeight : innerHeight * READING_LINE;
+    const line = isAtPageEnd()
+      ? innerHeight
+      : Math.min(innerHeight * READING_LINE, LOWEST_READING_LINE);
     const current = sections.findLast(
       ({ section }) => section.getBoundingClientRect().top < line,
     )?.link;
@@ -184,6 +187,12 @@ const lang = getLang(Astro.currentLocale);
       transition:
         translate 0.45s cubic-bezier(0.3, 0.9, 0.3, 1),
         width 0.45s cubic-bezier(0.3, 0.9, 0.3, 1);
+    }
+  }
+
+  @media print {
+    header {
+      position: static;
     }
   }
 </style>
