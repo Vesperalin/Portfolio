@@ -24,7 +24,8 @@ jobs:
       - if: matrix.variant == 'warm'
         run: npx lhci collect --url=http://localhost/ --numberOfRuns=1
       - if: matrix.variant == 'five'
-        run: sed -i 's/"numberOfRuns": 3/"numberOfRuns": 5/' lighthouserc.json
+        run: |
+          sed -i 's/"numberOfRuns": 3/"numberOfRuns": 5/' lighthouserc.json
       - run: npm run lighthouse
       - if: always()
         run: node .github/diagnose.mjs
