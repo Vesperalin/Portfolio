@@ -62,7 +62,7 @@ export const kit: Step[] = [
     icon: 'skill',
     name: { en: 'Skills', pl: 'Skills' },
     text: {
-      en: 'Ready instructions for tasks that repeat.',
+      en: 'Ready-made instructions for recurring tasks.',
       pl: 'Gotowe instrukcje do zadań, które się powtarzają.',
     },
   },

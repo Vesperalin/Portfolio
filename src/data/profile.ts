@@ -42,10 +42,12 @@ export const papers = {
       title:
         'Application of Large Language Models for Search Engine Optimisation: Methodology for Assessing the Efficiency of Content Creation.',
       venue: 'IACC 2024',
+      href: 'https://link.springer.com/chapter/10.1007/978-3-031-84602-1_7',
     },
     {
       title: 'Large Language Models for Search Engine Optimization in E-commerce.',
       venue: 'IACC 2023',
+      href: 'https://link.springer.com/chapter/10.1007/978-3-031-56700-1_27',
     },
   ],
 };

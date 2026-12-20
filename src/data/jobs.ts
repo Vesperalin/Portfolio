@@ -6,7 +6,7 @@ interface Job {
   from: string;
   to?: string;
   when: Text;
-  text?: Text;
+  text: Text;
   work?: { name: Text; text: Text }[];
   tech?: { area?: string; items: string }[];
 }
@@ -73,12 +73,6 @@ export const jobs: Job[] = [
         items: 'Node.js, Hono, oRPC, Zod, Drizzle, PostgreSQL, Redis, BullMQ',
       },
     ],
-  },
-  {
-    name: 'Openora',
-    role: { en: 'Open source, core contributor', pl: 'Open source, jedna z głównych osób' },
-    from: '2026-07',
-    when: { en: 'July 2026 to now', pl: 'lipiec 2026 do teraz' },
   },
   {
     name: 'Avenga',

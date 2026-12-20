@@ -17,9 +17,14 @@ const lang = getLang(Astro.currentLocale);
     <div class="papers" data-enter="right">
       <h3>{papers.title[lang]}</h3>
       <ul>
-        {papers.items.map(({ title, venue }) => (
+        {papers.items.map(({ title, venue, href }) => (
           <li>
-            <cite lang="en">{title}</cite> {venue}
+            <cite lang="en">
+              <a href={href} target="_blank" aria-describedby="new-tab">
+                {title}
+              </a>
+            </cite>{' '}
+            {venue}
           </li>
         ))}
       </ul>
@@ -73,6 +78,10 @@ const lang = getLang(Astro.currentLocale);
     color: var(--ink);
     font-style: normal;
     font-weight: 500;
+  }
+
+  cite a {
+    color: inherit;
   }
 
   .papers li {

@@ -28,7 +28,7 @@ const oldestFirst = jobs.toSorted((a, b) => a.from.localeCompare(b.from));
   {jobs.map((job) => {
     const { style, firstYear, lastYear } = bar(job);
     return (
-      <article class:list={[{ now: !job.to, brief: !job.text }]}>
+      <article class:list={[{ now: !job.to }]}>
         <div data-enter="left">
           <h3>{job.name}</h3>
           <p>{job.role[lang]}</p>
@@ -45,25 +45,23 @@ const oldestFirst = jobs.toSorted((a, b) => a.from.localeCompare(b.from));
               ))}
           </div>
         </div>
-        {job.text && (
-          <div data-enter="right">
-            <p>{job.text[lang]}</p>
-            {job.work && (
-              <ul>
-                {job.work.map(({ name, text }) => (
-                  <li>
-                    <b>{name[lang]}</b> {text[lang]}
-                  </li>
-                ))}
-              </ul>
-            )}
-            {job.tech?.map(({ area, items }) => (
-              <p class="tech">
-                {area && <b>{area}</b>} {items}
-              </p>
-            ))}
-          </div>
-        )}
+        <div data-enter="right">
+          <p>{job.text[lang]}</p>
+          {job.work && (
+            <ul>
+              {job.work.map(({ name, text }) => (
+                <li>
+                  <b>{name[lang]}</b> {text[lang]}
+                </li>
+              ))}
+            </ul>
+          )}
+          {job.tech?.map(({ area, items }) => (
+            <p class="tech">
+              {area && <b>{area}</b>} {items}
+            </p>
+          ))}
+        </div>
       </article>
     );
   })}
@@ -247,17 +245,6 @@ const oldestFirst = jobs.toSorted((a, b) => a.from.localeCompare(b.from));
 
     .strip {
       display: none;
-    }
-
-    .brief {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      margin: 0;
-      padding: 0;
-      border: 0;
-      overflow: hidden;
-      clip-path: inset(50%);
     }
   }
 
