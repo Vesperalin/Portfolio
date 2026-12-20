@@ -6,6 +6,7 @@ interface Project {
   tone: 'navy' | 'tint' | 'outline';
   status?: Text;
   text: Text;
+  decision?: Text;
   tech?: string[];
   stages?: Text[];
   links: { label: Text; href: string }[];
@@ -21,6 +22,10 @@ export const projects: Project[] = [
     text: {
       en: 'An open-source framework for iGaming platforms. I am one of its core contributors. I built the authentication module, the support chat with a swappable provider adapter, account tiers and the shared email module.',
       pl: 'Framework open source do budowy platform iGaming. Jestem jedną z głównych osób, które go rozwijają. Zbudowałam moduł uwierzytelniania, czat obsługi klienta z wymiennym adapterem dostawcy, poziomy konta i wspólny moduł maili.',
+    },
+    decision: {
+      en: 'Emails left the platform in three different ways, and none of them guaranteed delivery. I moved them into one module with a queue. I kept it out of the notifications module, because that would create a dependency loop.',
+      pl: 'Maile wychodziły z platformy trzema drogami i żadna nie gwarantowała dostarczenia. Połączyłam je w jeden moduł z kolejką. Nie dopisałam tego do modułu powiadomień, bo powstałaby pętla zależności między modułami.',
     },
     tech: [
       'TypeScript',

@@ -27,8 +27,8 @@ export const about: Text[] = [
     pl: 'Zajmuję się web developmentem. Moja główna specjalizacja to frontend, ale buduję też funkcje w Node.js od początku do końca, od bazy danych po interfejs.',
   },
   {
-    en: 'I aim for software that feels obvious to the people using it and stays easy to change for the people maintaining it.',
-    pl: 'Zależy mi na oprogramowaniu, które jest oczywiste dla osób, które go używają, i łatwe do zmiany dla osób, które je utrzymują.',
+    en: 'I want people to use my apps without a manual, and the next developer to change them without fear.',
+    pl: 'Chcę, żeby z moich aplikacji dało się korzystać bez instrukcji, a kolejna osoba w zespole mogła je zmieniać bez obaw.',
   },
 ];
 
