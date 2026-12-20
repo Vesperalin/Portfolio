@@ -30,6 +30,8 @@ jobs:
         run: npm run check
       - name: Build and test
         run: npm test
+      - name: Warm up Chrome for Lighthouse
+        run: npx lhci collect --url=http://localhost/ --numberOfRuns=1
       - name: Lighthouse on a phone
         run: npm run lighthouse
       - name: Browsers (Chromium, Firefox, Safari engine)

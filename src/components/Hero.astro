@@ -1,7 +1,6 @@
 ---
 import { links, intro } from '../data/profile';
-import { sections } from '../data/sections';
-import { getLang } from '../i18n/ui';
+import { getLang, ui } from '../i18n/ui';
 import Stream from './Stream.astro';
 
 const lang = getLang(Astro.currentLocale);
@@ -16,15 +15,19 @@ const lang = getLang(Astro.currentLocale);
       <span class="role" set:text=" Software Engineer" />
     </h1>
     <div class="row">
-      <p>{intro[lang]}</p>
+      <div>
+        {intro.map((sentence) => (
+          <p>{sentence[lang]}</p>
+        ))}
+      </div>
       <div class="actions">
-        <a class="btn solid" href={`mailto:${links.email}`}>
-          {sections.contact.title[lang]}
+        <a class="btn" href={`mailto:${links.email}`}>
+          {ui.writeToMe[lang]}
         </a>
-        <a class="btn ring" href={links.github}>
+        <a class="btn ring" href={links.github} target="_blank" aria-describedby="new-tab">
           GitHub
         </a>
-        <a class="btn ring" href={links.linkedin}>
+        <a class="btn ring" href={links.linkedin} target="_blank" aria-describedby="new-tab">
           LinkedIn
         </a>
       </div>
@@ -35,20 +38,20 @@ const lang = getLang(Astro.currentLocale);
 
 <style>
   .scene {
-    width: min(100% - 1rem, 82rem);
-    min-height: min(100svh - 6rem, 52rem);
-    margin: 0.5rem auto 0;
+    width: min(100% - 1.5rem, 90rem);
+    min-height: min(100svh - 5.75rem, 54rem);
+    margin: 0.75rem auto 0;
     display: grid;
-    grid-template: auto minmax(20rem, 1fr) / minmax(0, 1fr);
-    border-radius: 2rem;
+    grid-template: auto minmax(19rem, 1fr) / minmax(0, 1fr);
+    border-radius: clamp(1.5rem, 3vw, 2.5rem);
     overflow: hidden;
-    background: var(--hero);
-    color: var(--on-blue);
-    --bright: #fff;
+    background: var(--tint);
   }
 
   .intro {
-    padding: 1.5rem 1.25rem 1rem;
+    width: min(100% - 2rem, 76rem);
+    margin-inline: auto;
+    padding-block: clamp(1.5rem, 6svh, 4rem) clamp(1rem, 3svh, 2rem);
   }
 
   :root:not([data-theme]) .scene {
@@ -61,11 +64,9 @@ const lang = getLang(Astro.currentLocale);
   }
 
   h1 {
-    color: #fff;
-    font-size: min(16vw, 6rem);
-    font-weight: 700;
-    line-height: 0.98;
-    letter-spacing: -0.02em;
+    font-size: 17vw;
+    line-height: 1;
+    letter-spacing: -0.04em;
     overflow-wrap: anywhere;
   }
 
@@ -74,11 +75,11 @@ const lang = getLang(Astro.currentLocale);
   }
 
   .role {
-    margin-top: 0.25em;
-    color: var(--sky);
-    font-size: 0.57em;
+    margin-top: 0.3em;
+    font-size: 0.44em;
+    font-weight: 500;
     line-height: 1.1;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.03em;
   }
 
   .row {
@@ -86,19 +87,21 @@ const lang = getLang(Astro.currentLocale);
     flex-wrap: wrap;
     align-items: end;
     justify-content: space-between;
-    gap: 1.25rem 3rem;
+    gap: 1.5rem 3rem;
     margin-top: 1.25rem;
   }
 
   p {
-    max-width: 46ch;
-    font-size: 1.08rem;
+    font-size: clamp(1.06rem, 0.98rem + 0.35vw, 1.25rem);
     line-height: 1.5;
     text-wrap: balance;
   }
 
+  p + p {
+    margin-top: 0.2em;
+  }
+
   .btn {
-    min-height: 2.5rem;
     padding-inline: 0.8rem;
     font-size: 0.95rem;
   }
@@ -112,8 +115,7 @@ const lang = getLang(Astro.currentLocale);
 
   @media (min-width: 38rem) {
     h1 {
-      font-size: min(10vw, 8.5rem, 17svh);
-      line-height: 1;
+      font-size: min(10.2vw, 8.4rem, 18svh);
     }
 
     .name span {
@@ -121,28 +123,11 @@ const lang = getLang(Astro.currentLocale);
     }
 
     .role {
-      margin-top: 0.12em;
-      font-size: 0.56em;
+      font-size: 0.4em;
     }
   }
 
   @media (min-width: 48rem) {
-    .scene {
-      width: min(100% - 1.5rem, 82rem);
-      min-height: min(100svh - 6.5rem, 54rem);
-      margin-top: 0.75rem;
-      grid-template-rows: auto minmax(17rem, 1fr);
-      border-radius: 2.75rem;
-    }
-
-    .intro {
-      padding: clamp(1.75rem, 4.5svh, 3.5rem) clamp(1.5rem, 4.4vw, 3.75rem) 0;
-    }
-
-    p {
-      font-size: 1.2rem;
-    }
-
     .btn {
       padding-inline: 1.1rem;
       font-size: 1rem;

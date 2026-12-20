@@ -19,13 +19,17 @@ const lang = getLang(Astro.currentLocale);
   <Header slot="header" />
   <Hero />
   <Projects />
+  <Experience />
   <Tech />
   <Workflow />
-  <Experience />
   <About />
   <Contact />
+  <span id="new-tab" hidden>
+    {ui.newTab[lang]}
+  </span>
 </Base>
 
 <script>
+  import '../scripts/enter';
   import '../scripts/play';
 </script>

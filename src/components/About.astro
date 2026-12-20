@@ -7,25 +7,30 @@ const lang = getLang(Astro.currentLocale);
 ---
 
 <section class="wrap" id="about">
-  <h2>{sections.about.title[lang]}</h2>
+  <h2 data-enter="left">{sections.about.title[lang]}</h2>
   <div class="columns">
-    <div class="lead">
+    <div class="lead" data-enter="left">
       {about.map((text) => (
         <p>{text[lang]}</p>
       ))}
     </div>
-    <div class="papers">
+    <div class="papers" data-enter="right">
       <h3>{papers.title[lang]}</h3>
       <ul>
-        {papers.items.map(({ title, venue }) => (
+        {papers.items.map(({ title, venue, href }) => (
           <li>
-            <cite lang="en">{title}</cite> {venue}
+            <cite lang="en">
+              <a href={href} target="_blank" aria-describedby="new-tab">
+                {title}
+              </a>
+            </cite>{' '}
+            {venue}
           </li>
         ))}
       </ul>
     </div>
   </div>
-  <div class="facts">
+  <div class="facts" data-enter="left" data-pieces>
     {facts.map(({ title, by, items }) => (
       <div>
         <h3>{title[lang]}</h3>
@@ -44,7 +49,8 @@ const lang = getLang(Astro.currentLocale);
 
 <style>
   section {
-    padding-bottom: var(--section);
+    padding-block: var(--section);
+    scroll-margin-top: 4rem;
   }
 
   .columns {
@@ -57,6 +63,7 @@ const lang = getLang(Astro.currentLocale);
     color: var(--ink);
     font-size: 1.15rem;
     line-height: 1.5;
+    text-wrap: balance;
   }
 
   .lead p + p {
@@ -74,6 +81,10 @@ const lang = getLang(Astro.currentLocale);
     font-weight: 500;
   }
 
+  cite a {
+    color: inherit;
+  }
+
   .papers li {
     line-height: 1.45;
   }
@@ -87,12 +98,11 @@ const lang = getLang(Astro.currentLocale);
     gap: 1.5rem 2.5rem;
     margin-top: clamp(2rem, 4vw, 3rem);
     padding: clamp(1.35rem, 3vw, 2.25rem);
-    border-radius: 2rem;
+    border-radius: var(--radius);
     background: var(--ice);
     line-height: 1.35;
   }
 
-  .facts p,
   .facts li + li {
     margin-top: 0.6rem;
   }

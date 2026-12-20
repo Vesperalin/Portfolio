@@ -1,4 +1,5 @@
 import { find } from '../lib/dom';
+import { noise } from '../lib/noise';
 
 const WIDE_FROM = 600;
 const SPEED = 0.045;
@@ -36,12 +37,35 @@ interface Tone {
   color: string;
 }
 
-const tones: NonEmpty<Tone> = [
-  { background: '#ffffff', color: '#12366d' },
-  { background: '#a9caf7', color: '#0c2145' },
-  { background: '#3a74c8', color: '#ffffff' },
-  { background: '#12366d', color: '#cfe0f8' },
-];
+interface Palette {
+  raw: Tone;
+  tones: NonEmpty<Tone>;
+}
+
+const palettes = {
+  light: {
+    raw: { background: '#f4f8fe', color: '#7d8aa0' },
+    tones: [
+      { background: '#ffffff', color: '#12284f' },
+      { background: '#b9d2f8', color: '#0c1524' },
+      { background: '#12284f', color: '#ffffff' },
+      { background: '#ffffff', color: '#12284f' },
+      { background: '#1c5bd8', color: '#ffffff' },
+      { background: '#b9d2f8', color: '#0c1524' },
+    ],
+  },
+  dark: {
+    raw: { background: '#1d2c4a', color: '#8593ad' },
+    tones: [
+      { background: '#ffffff', color: '#12284f' },
+      { background: '#33476b', color: '#ffffff' },
+      { background: '#8ab6ff', color: '#0c1524' },
+      { background: '#33476b', color: '#ffffff' },
+      { background: '#1c5bd8', color: '#ffffff' },
+      { background: '#263756', color: '#ffffff' },
+    ],
+  },
+} satisfies Record<string, Palette>;
 
 const lines: NonEmpty<string> = [
   'const user = await getUser(id)',
@@ -84,7 +108,7 @@ interface Piece {
   word: string;
   x: number;
   width: number;
-  tone: Tone;
+  tone: number;
   dx: number;
   dy: number;
   spin: number;
@@ -121,8 +145,10 @@ interface Look {
   turn: number;
   scale: number;
   opacity: number;
+  done: number;
 }
 
+const root = document.documentElement;
 const stage = find('.stream', HTMLElement);
 const canvas = find('canvas', HTMLCanvasElement, stage);
 const pause = find('button', HTMLButtonElement, stage);
@@ -148,9 +174,9 @@ const pick = <T>(items: NonEmpty<T>, index: number) => items[index % items.lengt
 const createRandom = () => {
   const generator = { seed: 1 };
   return () => {
-    const value = Math.sin(generator.seed * 127.1) * 43758.5453;
+    const value = noise(generator.seed * 127.1);
     generator.seed += 1;
-    return value - Math.floor(value);
+    return value;
   };
 };
 
@@ -175,7 +201,7 @@ const place = (words: string[], { start, padding, gap, random }: Placement) =>
         word,
         x: end,
         width: context.measureText(word).width + padding,
-        tone: pick(tones, Math.floor(random() * tones.length)),
+        tone: random(),
         dx: random() - 0.5,
         dy: random() - 0.5,
         spin: random() - 0.5,
@@ -185,19 +211,28 @@ const place = (words: string[], { start, padding, gap, random }: Placement) =>
     { pieces: [], end: start },
   );
 
-const paint = (piece: Piece, { x, y, turn, scale, opacity }: Look) => {
+const paint = (piece: Piece, { x, y, turn, scale, opacity, done }: Look, palette: Palette) => {
+  const { raw, tones } = palette;
   const height = state.fontSize + 10;
+  const fill = ({ background, color }: Tone) => {
+    context.fillStyle = background;
+    context.fill();
+    context.fillStyle = color;
+    context.fillText(piece.word, 0, 1);
+  };
+
   context.save();
   context.translate(x, y);
   context.rotate(turn);
   context.scale(scale, scale);
   context.globalAlpha = opacity;
-  context.fillStyle = piece.tone.background;
   context.beginPath();
   context.roundRect(-piece.width / 2, -height / 2, piece.width, height, 8);
-  context.fill();
-  context.fillStyle = piece.tone.color;
-  context.fillText(piece.word, 0, 1);
+  fill(raw);
+  if (done > 0) {
+    context.globalAlpha = done;
+    fill(pick(tones, Math.floor(piece.tone * tones.length)));
+  }
   context.restore();
 };
 
@@ -234,13 +269,14 @@ const lookWide = (piece: Piece, row: Row): Look => {
     y: y < top ? 2 * top - y : y,
     turn,
     scale: 1 + 0.14 * near,
-    opacity: 1 - 0.6 * loose,
+    opacity: 1 - 0.3 * loose,
+    done: ease((middle - line + 25) / 50),
   };
 };
 
-const drawWide = () => {
+const drawWide = (palette: Palette) => {
   for (const row of state.rows) {
-    for (const piece of row.pieces) paint(piece, lookWide(piece, row));
+    for (const piece of row.pieces) paint(piece, lookWide(piece, row), palette);
   }
 };
 
@@ -280,11 +316,12 @@ const lookTall = (piece: Piece, y: number): Look => {
     y: y + piece.dy * 70 * loose,
     turn,
     scale: 1 + 0.1 * near,
-    opacity: 1 - 0.55 * loose,
+    opacity: 1 - 0.3 * loose,
+    done: ease((y - line + 12) / 24),
   };
 };
 
-const drawTall = () => {
+const drawTall = (palette: Palette) => {
   const length = state.rows[0]?.length ?? 1;
   const copies = Math.ceil((state.height + 120) / length) + 1;
   for (const copy of Array(copies).keys()) {
@@ -292,15 +329,16 @@ const drawTall = () => {
       const travelled = row.y + copy * length + state.time * 0.55;
       const y = (travelled % (copies * length)) - tall.before;
       if (y > state.height + tall.after) continue;
-      for (const piece of row.pieces) paint(piece, lookTall(piece, y));
+      for (const piece of row.pieces) paint(piece, lookTall(piece, y), palette);
     }
   }
 };
 
 const draw = () => {
+  const palette = palettes[root.dataset.theme === 'dark' ? 'dark' : 'light'];
   context.clearRect(0, 0, state.width, state.height);
-  if (state.width < WIDE_FROM) drawTall();
-  else drawWide();
+  if (state.width < WIDE_FROM) drawTall(palette);
+  else drawWide(palette);
 };
 
 const step = (now: number) => {
@@ -316,6 +354,13 @@ const update = () => {
   state.last = performance.now();
   state.frame = requestAnimationFrame(step);
 };
+
+const findSystemFont = () => {
+  setFont(wide.font);
+  context.measureText('a');
+};
+
+findSystemFont();
 
 new ResizeObserver(() => {
   const density = Math.min(devicePixelRatio, 2);
@@ -333,6 +378,8 @@ new IntersectionObserver((entries) => {
   state.visible = entries.at(-1)?.isIntersecting ?? true;
   update();
 }).observe(canvas);
+
+new MutationObserver(draw).observe(root, { attributeFilter: ['data-theme'] });
 
 calm.addEventListener('change', update);
 

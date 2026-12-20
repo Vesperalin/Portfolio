@@ -2,7 +2,7 @@
 const slots = '. mid-two . . . . on . mid-two mid . . . . . mid-two . . . .'.split(' ');
 ---
 
-<div aria-hidden="true">
+<div aria-hidden="true" data-pieces>
   {slots.map((slot) => (
     <i class={slot === '.' ? undefined : slot.replace('-', ' ')} />
   ))}
@@ -17,8 +17,8 @@ const slots = '. mid-two . . . . on . mid-two mid . . . . . mid-two . . . .'.spl
   }
 
   i {
-    border-radius: 0.9rem;
-    background: var(--page);
+    border-radius: 0.7rem;
+    background: var(--ice);
   }
 
   .mid {
@@ -31,7 +31,7 @@ const slots = '. mid-two . . . . on . mid-two mid . . . . . mid-two . . . .'.spl
 
   .on {
     grid-row: span 3;
-    background: var(--accent);
+    background: var(--key);
   }
 
   @media (min-width: 48rem) {

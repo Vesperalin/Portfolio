@@ -35,7 +35,7 @@ export const agents: (Step & { withMe?: boolean })[] = [
 export const me: Step = {
   icon: 'me',
   name: { en: 'Me', pl: 'Ja' },
-  text: { en: 'I verify every change', pl: 'sprawdzam każdą zmianę' },
+  text: { en: 'I check it', pl: 'sprawdzam' },
 };
 
 export const merge: Step = {
@@ -54,15 +54,15 @@ export const kit: Step[] = [
     icon: 'rules',
     name: { en: 'Rules', pl: 'Rules' },
     text: {
-      en: 'One source of rules for Claude, Codex and Gemini.',
-      pl: 'Jedno źródło zasad dla Claude, Codex i Gemini.',
+      en: 'One source of rules for every agent.',
+      pl: 'Jedno źródło zasad dla wszystkich agentów.',
     },
   },
   {
     icon: 'skill',
     name: { en: 'Skills', pl: 'Skills' },
     text: {
-      en: 'Ready instructions for tasks that repeat.',
+      en: 'Ready-made instructions for recurring tasks.',
       pl: 'Gotowe instrukcje do zadań, które się powtarzają.',
     },
   },
@@ -70,8 +70,8 @@ export const kit: Step[] = [
     icon: 'hook',
     name: { en: 'Hooks', pl: 'Hooks' },
     text: {
-      en: 'They block edits to protected files.',
-      pl: 'Blokują edycję chronionych plików.',
+      en: 'Automatic checks the agents cannot skip.',
+      pl: 'Automatyczne kontrole, których agent nie pominie.',
     },
   },
 ];
