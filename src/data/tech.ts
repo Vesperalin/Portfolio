@@ -1,6 +1,6 @@
 import type { Text } from '../i18n/ui';
 
-export const tech: { id: string; title: Text; items: { name: string; icon?: string }[] }[] = [
+export const tech: { id: string; title: Text; items: { name: string; icon: string }[] }[] = [
   {
     id: 'frontend',
     title: { en: 'Frontend', pl: 'Frontend' },
@@ -46,11 +46,11 @@ export const tech: { id: string; title: Text; items: { name: string; icon?: stri
       { name: 'Node.js', icon: 'nodedotjs' },
       { name: 'Hono', icon: 'hono' },
       { name: 'Express', icon: 'express' },
-      { name: 'oRPC' },
+      { name: 'oRPC', icon: 'orpc' },
       { name: 'PostgreSQL', icon: 'postgresql' },
       { name: 'Drizzle ORM', icon: 'drizzle' },
       { name: 'Redis', icon: 'redis' },
-      { name: 'BullMQ' },
+      { name: 'BullMQ', icon: 'bullmq' },
       { name: 'Supabase', icon: 'supabase' },
     ],
   },

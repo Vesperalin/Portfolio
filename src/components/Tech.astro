@@ -18,14 +18,14 @@ const lang = getLang(Astro.currentLocale);
           <Icon name="plus" />
           <span class="preview">
             {items.map((item) => (
-              <TechIcon {...item} />
+              <TechIcon icon={item.icon} />
             ))}
           </span>
         </summary>
         <ul>
           {items.map((item) => (
             <li>
-              <TechIcon {...item} />
+              <TechIcon icon={item.icon} />
               {item.name}
             </li>
           ))}
