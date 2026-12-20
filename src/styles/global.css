@@ -44,8 +44,11 @@
 }
 
 html {
-  scroll-padding-block: 7rem 5rem;
   -webkit-tap-highlight-color: transparent;
+}
+
+:where(main, main *, footer *) {
+  scroll-margin-block: 7rem 5rem;
 }
 
 @media (prefers-reduced-motion: no-preference) {

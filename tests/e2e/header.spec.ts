@@ -175,6 +175,23 @@ test('changing the language keeps the section', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Doświadczenie' })).toBeInViewport();
 });
 
+test('moving focus through the header does not scroll the page', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#experience');
+  await expect(page.getByRole('link', { name: 'PL, Polski' })).toHaveAttribute(
+    'href',
+    /#experience$/,
+  );
+  const position = () => page.evaluate(() => scrollY);
+  const before = await position();
+
+  for (const item of await page.locator('header').locator('a, button:visible').all()) {
+    await item.focus();
+    expect(await position()).toBe(before);
+  }
+});
+
 test('without JavaScript the menu works and the theme switch is gone', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, colorScheme: 'dark' });
   const page = await context.newPage();
