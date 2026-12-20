@@ -3,9 +3,10 @@ import type { Text } from '../i18n/ui';
 interface Project {
   id: string;
   name: string;
-  tone: 'hero' | 'deep' | 'light';
+  tone: 'navy' | 'tint' | 'outline';
   status?: Text;
   text: Text;
+  decision?: Text;
   tech?: string[];
   stages?: Text[];
   links: { label: Text; href: string }[];
@@ -17,10 +18,14 @@ export const projects: Project[] = [
   {
     id: 'openora',
     name: 'Openora',
-    tone: 'hero',
+    tone: 'navy',
     text: {
       en: 'An open-source framework for iGaming platforms. I am one of its core contributors. I built the authentication module, the support chat with a swappable provider adapter, account tiers and the shared email module.',
       pl: 'Framework open source do budowy platform iGaming. Jestem jedną z głównych osób, które go rozwijają. Zbudowałam moduł uwierzytelniania, czat obsługi klienta z wymiennym adapterem dostawcy, poziomy konta i wspólny moduł maili.',
+    },
+    decision: {
+      en: 'Emails left the platform in three different ways, and none of them guaranteed delivery. I moved them into one module with a queue. I kept it out of the notifications module, because that would create a dependency loop.',
+      pl: 'Maile wychodziły z platformy trzema drogami i żadna nie gwarantowała dostarczenia. Połączyłam je w jeden moduł z kolejką. Nie dopisałam tego do modułu powiadomień, bo powstałaby pętla zależności między modułami.',
     },
     tech: [
       'TypeScript',
@@ -44,7 +49,7 @@ export const projects: Project[] = [
   {
     id: 'pathly',
     name: 'Pathly',
-    tone: 'deep',
+    tone: 'tint',
     text: {
       en: 'An app for hikers collecting the PTTK Mountain Tourist Badge. It imports GPX files, tracks points and keeps your own route catalogues. This is where I started building with AI. Still in progress.',
       pl: 'Aplikacja dla osób zdobywających Górską Odznakę Turystyczną PTTK. Importuje pliki GPX, śledzi punkty i przechowuje własne katalogi tras. Tu zaczęłam budować z AI. Projekt w toku.',
@@ -55,7 +60,7 @@ export const projects: Project[] = [
   {
     id: 'nestumi',
     name: 'Nestumi',
-    tone: 'light',
+    tone: 'outline',
     status: { en: 'Work in progress', pl: 'W toku' },
     text: {
       en: 'A booking platform for one-to-one wellbeing sessions. The glossary, use cases, business rules and decisions are written down. Code starts after the database design.',

@@ -2,14 +2,54 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 const languages = [
-  { path: '/', tech: 'Tooling and AI', copy: 'Copy address', copied: 'Copied' },
-  { path: '/pl/', tech: 'Narzędzia i AI', copy: 'Kopiuj adres', copied: 'Skopiowano' },
+  {
+    path: '/',
+    tech: 'Tooling and AI',
+    copy: 'Copy address',
+    copied: 'Copied',
+    newTab: 'Opens in a new tab',
+    offers: {
+      'Tell me about the project': 'Project',
+      'Tell me about the role': 'Working together',
+    },
+  },
+  {
+    path: '/pl/',
+    tech: 'Narzędzia i AI',
+    copy: 'Kopiuj adres',
+    copied: 'Skopiowano',
+    newTab: 'Otwiera się w nowej karcie',
+    offers: { 'Opowiedz o projekcie': 'Projekt', 'Napisz o współpracy': 'Współpraca' },
+  },
 ];
 
-for (const { path, tech, copy, copied } of languages) {
+for (const { path, tech, copy, copied, newTab, offers } of languages) {
+  test(`${path} only links to other sites open in a new tab and say so`, async ({ page }) => {
+    await page.goto(path);
+    const outside = page.locator('a[href^="https:"]');
+    await expect(outside).toHaveCount(10);
+
+    for (const link of await outside.all()) {
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link).toHaveAccessibleDescription(newTab);
+    }
+    await expect(page.locator('a[target]:not([href^="https:"])')).toHaveCount(0);
+  });
+
+  test(`${path} contact buttons open an email with a subject`, async ({ page }) => {
+    await page.goto(path);
+
+    for (const [name, subject] of Object.entries(offers)) {
+      const link = page.getByRole('link', { name });
+      const address = new URL((await link.getAttribute('href')) ?? '');
+      expect(address.pathname).toBe('blazyczek.klaudia@gmail.com');
+      expect(address.searchParams.get('subject')).toBe(subject);
+    }
+  });
+
   for (const colorScheme of ['light', 'dark'] as const) {
     test(`${path} wide page has no axe errors, ${colorScheme}`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme });
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto(path);
 
@@ -52,6 +92,7 @@ for (const { path, tech, copy, copied } of languages) {
   });
 
   test(`${path} copies the address`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'clipboard', {
         value: { writeText: async (text: string) => (document.title = text) },
@@ -72,6 +113,9 @@ for (const { path, tech, copy, copied } of languages) {
     await expect(page.locator('h1')).toHaveText(/Klaudia\s+Błażyczek\s+Software Engineer/);
     await expect(page.locator('h2')).toHaveCount(6);
     for (const heading of await page.locator('h2').all()) await expect(heading).toBeVisible();
+    for (const block of await page.locator('[data-enter]').all()) {
+      await expect(block).toHaveCSS('opacity', '1');
+    }
     await page.locator('summary', { hasText: tech }).click();
     await expect(page.getByText('Turborepo')).toBeVisible();
     await expect(page.getByRole('button', { name: copy })).toBeHidden();
@@ -80,19 +124,69 @@ for (const { path, tech, copy, copied } of languages) {
   });
 }
 
-test('a focused link is never hidden under another project card', async ({ page }) => {
+test('a tech panel opened with the keyboard stays open under a resting mouse', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await page.locator('#tech h2').scrollIntoViewIfNeeded();
-  const link = page.getByRole('link', { name: 'Repository, Pathly' });
-  await link.focus();
+  const panels = page.locator('#tech details');
+  const first = panels.first();
+  await first.evaluate((panel) => panel.scrollIntoView({ block: 'center' }));
+  await first.hover();
 
-  const onTop = () =>
-    link.evaluate((element) => {
-      const { x, y, width, height } = element.getBoundingClientRect();
-      return element.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+  await panels.last().locator('summary').focus();
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(300);
+  await expect(panels.last()).toHaveAttribute('open');
+
+  await panels.nth(1).hover();
+  await expect(panels.nth(1)).toHaveAttribute('open');
+});
+
+test('a failed copy says so', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: () => Promise.reject(new Error('blocked')) },
     });
-  await expect.poll(onTop).toBe(true);
+  });
+  await page.goto('/pl/');
+  await page.getByRole('button', { name: 'Kopiuj adres' }).click();
+  await expect(page.getByRole('status')).toHaveText('Nie udało się skopiować');
+});
+
+test('years under the job bars do not touch on a narrow phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+
+  for (const strip of await page.locator('.strip').all()) {
+    const years = await strip.locator('span').evaluateAll((labels) =>
+      labels.map((label) => {
+        const range = document.createRange();
+        range.selectNodeContents(label);
+        const { left, right } = range.getBoundingClientRect();
+        return { left, right };
+      }),
+    );
+    for (const [index, { left }] of years.slice(1).entries()) {
+      expect(left - (years[index]?.right ?? Infinity)).toBeGreaterThan(4);
+    }
+  }
+});
+
+test('project cards never cover each other while scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const cards = page.locator('.card');
+  await cards.last().evaluate((card) => card.scrollIntoView({ block: 'start' }));
+
+  const gaps = await cards.evaluateAll((elements) => {
+    const boxes = elements.map((element) => element.getBoundingClientRect());
+    return boxes.slice(1).map((box, index) => box.top - (boxes[index]?.bottom ?? Infinity));
+  });
+  expect(gaps).toHaveLength(2);
+  expect(Math.min(...gaps)).toBeGreaterThan(0);
 });
 
 for (const colorScheme of ['light', 'dark'] as const) {

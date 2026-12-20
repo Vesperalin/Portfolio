@@ -22,6 +22,7 @@ const lang = getLang(Astro.currentLocale);
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <slot name="head" />
     <Font cssVariable="--font" preload />
+    <Font cssVariable="--display" preload />
     <script is:inline>
       {
         const readSaved = () => {
@@ -50,13 +51,17 @@ const lang = getLang(Astro.currentLocale);
 </html>
 
 <style>
+  main {
+    overflow-x: clip;
+  }
+
   .skip {
     position: fixed;
     z-index: 20;
     top: 1rem;
     left: 1rem;
     padding: 0.75rem 1.25rem;
-    border-radius: 99px;
+    border-radius: var(--small);
     background: var(--accent);
     color: var(--page);
     font-weight: 600;
@@ -64,5 +69,11 @@ const lang = getLang(Astro.currentLocale);
 
   .skip:not(:focus) {
     translate: 0 -6rem;
+  }
+
+  @media print {
+    .skip {
+      display: none;
+    }
   }
 </style>
