@@ -11,8 +11,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [cold, fonts, chrome]
-        copy: [1, 2, 3]
+        variant: [now, warm, five]
+        copy: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -21,15 +21,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx astro build
-      - if: matrix.variant == 'fonts'
-        run: time fc-match ui-monospace; time fc-match monospace
-      - if: matrix.variant == 'chrome'
-        run: time google-chrome --headless=new --no-sandbox --screenshot=/tmp/a.png 'data:text/html,<canvas id=c></canvas><script>c.getContext("2d").fillRect(0,0,9,9)</script>'
-      - run: |
-          npx astro preview --port 4398 --ignore-lock > /dev/null 2>&1 &
-          sleep 4
-          for i in 1 2 3; do
-            npx lighthouse http://localhost:4398/ --only-categories=performance --chrome-flags="--headless=new --no-sandbox" --output=json --output-path=/tmp/run$i.json --save-assets --quiet
-            node .github/diagnose.mjs /tmp/run$i.json
-          done
-          ls /tmp/run1* 
+      - if: matrix.variant == 'warm'
+        run: npx lhci collect --url=http://localhost/ --numberOfRuns=1
+      - if: matrix.variant == 'five'
+        run: sed -i 's/"numberOfRuns": 3/"numberOfRuns": 5/' lighthouserc.json
+      - run: npm run lighthouse
+      - if: always()
+        run: node .github/diagnose.mjs
